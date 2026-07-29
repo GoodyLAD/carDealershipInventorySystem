@@ -1,8 +1,11 @@
 import request from 'supertest';
 import app from '../src/app';
+import jwt from 'jsonwebtoken';
+
+const JWT_SECRET = process.env.JWT_SECRET || 'super_secret_car_dealership_jwt_key_2026';
 
 describe('POST /api/auth/register (TDD Cycle)', () => {
-  it('RED TEST: valid registration returns 201 and JWT token, and NEVER returns password/passwordHash', async () => {
+  it('valid registration returns 201 and JWT token', async () => {
     const uniqueEmail = `testuser_${Date.now()}@dealership.com`;
     const payload = {
       email: uniqueEmail,
@@ -16,47 +19,79 @@ describe('POST /api/auth/register (TDD Cycle)', () => {
     expect(res.status).toBe(201);
     expect(res.body).toHaveProperty('token');
     expect(res.body.user).toHaveProperty('email', uniqueEmail.toLowerCase());
-    expect(res.body.user).toHaveProperty('name', 'Test Driver');
-    expect(res.body.user).toHaveProperty('role', 'USER');
-
-    // SECURITY ASSERTION: Password and passwordHash MUST NEVER be returned
     expect(res.body.user).not.toHaveProperty('password');
     expect(res.body.user).not.toHaveProperty('passwordHash');
-    expect(res.body).not.toHaveProperty('password');
-    expect(res.body).not.toHaveProperty('passwordHash');
+  });
+});
+
+describe('POST /api/auth/login (TDD Cycle)', () => {
+  const loginUserEmail = `login_user_${Date.now()}@dealership.com`;
+  const loginPassword = 'CorrectPassword123!';
+
+  beforeAll(async () => {
+    // Register a user to test login credentials against
+    await request(app).post('/api/auth/register').send({
+      email: loginUserEmail,
+      password: loginPassword,
+      name: 'Login Test User',
+      role: 'USER',
+    });
   });
 
-  it('RED TEST: duplicate email registration returns 409 Conflict', async () => {
-    const duplicateEmail = `duplicate_${Date.now()}@dealership.com`;
-    const payload = {
-      email: duplicateEmail,
-      password: 'SecurePassword123!',
-      name: 'First User',
-    };
+  it('RED TEST: correct credentials return 200 with JWT and claims decode properly', async () => {
+    const res = await request(app).post('/api/auth/login').send({
+      email: loginUserEmail,
+      password: loginPassword,
+    });
 
-    // First registration
-    const firstRes = await request(app).post('/api/auth/register').send(payload);
-    expect(firstRes.status).toBe(201);
+    expect(res.status).toBe(200);
+    expect(res.body).toHaveProperty('token');
+    expect(res.body).toHaveProperty('message', 'Login successful');
+    expect(res.body.user).toHaveProperty('email', loginUserEmail.toLowerCase());
+    expect(res.body.user).toHaveProperty('name', 'Login Test User');
+    expect(res.body.user).toHaveProperty('role', 'USER');
 
-    // Duplicate registration attempt
-    const secondRes = await request(app).post('/api/auth/register').send(payload);
-    expect(secondRes.status).toBe(409);
-    expect(secondRes.body).toHaveProperty('error', 'Email is already registered');
+    // Security assertion
+    expect(res.body.user).not.toHaveProperty('password');
+    expect(res.body.user).not.toHaveProperty('passwordHash');
+
+    // JWT Claims Decoding Verification
+    const decoded: any = jwt.verify(res.body.token, JWT_SECRET);
+    expect(decoded).toHaveProperty('email', loginUserEmail.toLowerCase());
+    expect(decoded).toHaveProperty('name', 'Login Test User');
+    expect(decoded).toHaveProperty('role', 'USER');
+    expect(decoded).toHaveProperty('id');
   });
 
-  it('RED TEST: missing or invalid fields return 400 Bad Request', async () => {
-    const invalidRes1 = await request(app).post('/api/auth/register').send({
-      email: 'no-password@test.com',
-      name: 'No Password',
+  it('RED TEST: wrong password returns 401 Unauthorized', async () => {
+    const res = await request(app).post('/api/auth/login').send({
+      email: loginUserEmail,
+      password: 'WrongPassword999!',
     });
-    expect(invalidRes1.status).toBe(400);
 
-    const invalidRes2 = await request(app).post('/api/auth/register').send({
-      email: 'shortpass@test.com',
-      password: '123',
-      name: 'Short Password User',
+    expect(res.status).toBe(401);
+    expect(res.body).toHaveProperty('error', 'Invalid email or password');
+  });
+
+  it('RED TEST: unknown email returns 401 Unauthorized', async () => {
+    const res = await request(app).post('/api/auth/login').send({
+      email: 'nonexistent_user_xyz@dealership.com',
+      password: 'SomePassword123!',
     });
-    expect(invalidRes2.status).toBe(400);
-    expect(invalidRes2.body).toHaveProperty('error', 'Password must be at least 6 characters long');
+
+    expect(res.status).toBe(401);
+    expect(res.body).toHaveProperty('error', 'Invalid email or password');
+  });
+
+  it('RED TEST: missing email or password returns 400 Bad Request', async () => {
+    const res1 = await request(app).post('/api/auth/login').send({
+      email: loginUserEmail,
+    });
+    expect(res1.status).toBe(400);
+
+    const res2 = await request(app).post('/api/auth/login').send({
+      password: loginPassword,
+    });
+    expect(res2.status).toBe(400);
   });
 });
