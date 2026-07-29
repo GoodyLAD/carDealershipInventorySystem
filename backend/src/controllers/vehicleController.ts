@@ -1,5 +1,6 @@
 import { Request, Response } from 'express';
 import prisma from '../prisma';
+import { createVehicle } from '../services/vehicleService';
 
 export const getVehicles = async (req: Request, res: Response): Promise<Response> => {
   try {
@@ -61,31 +62,7 @@ export const searchVehicles = async (req: Request, res: Response): Promise<Respo
 
 export const addVehicle = async (req: Request, res: Response): Promise<Response> => {
   try {
-    const { make, model, category, year, price, quantity, imageUrl, description } = req.body;
-
-    if (!make || !model || !category || price === undefined || quantity === undefined) {
-      return res.status(400).json({
-        error: 'Make, model, category, price, and quantity are required',
-      });
-    }
-
-    if (price < 0 || quantity < 0) {
-      return res.status(400).json({ error: 'Price and quantity cannot be negative' });
-    }
-
-    const vehicle = await prisma.vehicle.create({
-      data: {
-        make,
-        model,
-        category,
-        year: year ? parseInt(year, 10) : new Date().getFullYear(),
-        price: parseFloat(price),
-        quantity: parseInt(quantity, 10),
-        imageUrl: imageUrl || 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&q=80&w=800',
-        description: description || '',
-      },
-    });
-
+    const vehicle = await createVehicle(req.body);
     return res.status(201).json(vehicle);
   } catch (error) {
     console.error('Add vehicle error:', error);

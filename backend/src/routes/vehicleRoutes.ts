@@ -9,6 +9,7 @@ import {
   restockVehicle,
 } from '../controllers/vehicleController';
 import { authenticateToken, requireAdmin } from '../middleware/auth';
+import { validateCreateVehicle } from '../validators/vehicleValidator';
 
 const router = Router();
 
@@ -18,7 +19,7 @@ router.get('/search', authenticateToken, searchVehicles);
 router.post('/:id/purchase', authenticateToken, purchaseVehicle);
 
 // Admin-only protected routes
-router.post('/', authenticateToken, requireAdmin, addVehicle);
+router.post('/', authenticateToken, requireAdmin, validateCreateVehicle, addVehicle);
 router.put('/:id', authenticateToken, requireAdmin, updateVehicle);
 router.delete('/:id', authenticateToken, requireAdmin, deleteVehicle);
 router.post('/:id/restock', authenticateToken, requireAdmin, restockVehicle);
