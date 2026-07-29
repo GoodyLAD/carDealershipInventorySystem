@@ -22,7 +22,7 @@ export const register = async (req: Request, res: Response): Promise<Response> =
     });
 
     if (existingUser) {
-      return res.status(400).json({ error: 'Email is already registered' });
+      return res.status(409).json({ error: 'Email is already registered' });
     }
 
     const passwordHash = await bcrypt.hash(password, 10);
