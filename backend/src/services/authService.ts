@@ -11,10 +11,22 @@ export interface RegisterDTO {
   role?: 'USER' | 'ADMIN';
 }
 
+export interface LoginDTO {
+  email: string;
+  password: string;
+}
+
 export class ConflictError extends Error {
   constructor(message: string) {
     super(message);
     this.name = 'ConflictError';
+  }
+}
+
+export class AuthenticationError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'AuthenticationError';
   }
 }
 
@@ -40,6 +52,39 @@ export const registerUser = async (data: RegisterDTO) => {
       role: userRole as any,
     },
   });
+
+  const token = jwt.sign(
+    { id: user.id, email: user.email, name: user.name, role: user.role },
+    JWT_SECRET,
+    { expiresIn: '24h' }
+  );
+
+  return {
+    token,
+    user: {
+      id: user.id,
+      email: user.email,
+      name: user.name,
+      role: user.role,
+    },
+  };
+};
+
+export const loginUser = async (data: LoginDTO) => {
+  const normalizedEmail = data.email.toLowerCase();
+
+  const user = await prisma.user.findUnique({
+    where: { email: normalizedEmail },
+  });
+
+  if (!user) {
+    throw new AuthenticationError('Invalid email or password');
+  }
+
+  const isPasswordValid = await bcrypt.compare(data.password, user.passwordHash);
+  if (!isPasswordValid) {
+    throw new AuthenticationError('Invalid email or password');
+  }
 
   const token = jwt.sign(
     { id: user.id, email: user.email, name: user.name, role: user.role },
