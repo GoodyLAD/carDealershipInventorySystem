@@ -23,6 +23,11 @@ const extractBearerToken = (req: Request): string | null => {
   return token.length > 0 ? token : null;
 };
 
+const isAdminUser = (user?: AuthenticatedUser): boolean => {
+  if (!user || !user.role) return false;
+  return user.role.trim().toUpperCase() === 'ADMIN';
+};
+
 export const authenticateToken = (
   req: AuthenticatedRequest,
   res: Response,
@@ -52,7 +57,7 @@ export const requireAdmin = (
     return res.status(401).json({ error: 'Authentication required' });
   }
 
-  if (req.user.role?.toUpperCase() !== 'ADMIN') {
+  if (!isAdminUser(req.user)) {
     return res.status(403).json({ error: 'Admin permissions required for this action' });
   }
 
