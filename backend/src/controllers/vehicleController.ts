@@ -6,7 +6,9 @@ import {
   searchVehiclesQuery,
   updateVehicleDetails,
   removeVehicle,
+  processVehiclePurchase,
   NotFoundError,
+  OutOfStockError,
 } from '../services/vehicleService';
 
 export const getVehicles = async (req: Request, res: Response): Promise<Response> => {
@@ -71,29 +73,19 @@ export const purchaseVehicle = async (req: Request, res: Response): Promise<Resp
   try {
     const { id } = req.params;
     const amount = req.body.amount ? parseInt(req.body.amount, 10) : 1;
-
-    const vehicle = await prisma.vehicle.findUnique({ where: { id } });
-    if (!vehicle) {
-      return res.status(404).json({ error: 'Vehicle not found' });
-    }
-
-    if (vehicle.quantity < amount) {
-      return res.status(400).json({
-        error: 'Vehicle is out of stock or requested quantity exceeds available stock',
-        availableQuantity: vehicle.quantity,
-      });
-    }
-
-    const updated = await prisma.vehicle.update({
-      where: { id },
-      data: { quantity: vehicle.quantity - amount },
-    });
+    const updated = await processVehiclePurchase(id, amount);
 
     return res.status(200).json({
       message: 'Vehicle purchased successfully',
       vehicle: updated,
     });
-  } catch (error) {
+  } catch (error: any) {
+    if (error instanceof NotFoundError) {
+      return res.status(404).json({ error: error.message });
+    }
+    if (error instanceof OutOfStockError) {
+      return res.status(400).json({ error: error.message });
+    }
     console.error('Purchase vehicle error:', error);
     return res.status(500).json({ error: 'Failed to purchase vehicle' });
   }

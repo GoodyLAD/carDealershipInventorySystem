@@ -27,6 +27,13 @@ export class NotFoundError extends Error {
   }
 }
 
+export class OutOfStockError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'OutOfStockError';
+  }
+}
+
 export const createVehicle = async (data: CreateVehicleDTO) => {
   return await prisma.vehicle.create({
     data: {
@@ -117,4 +124,22 @@ export const removeVehicle = async (id: string) => {
 
   await prisma.vehicle.delete({ where: { id } });
   return id;
+};
+
+export const processVehiclePurchase = async (id: string, amount: number = 1) => {
+  const vehicle = await prisma.vehicle.findUnique({ where: { id } });
+  if (!vehicle) {
+    throw new NotFoundError('Vehicle not found');
+  }
+
+  if (vehicle.quantity < amount) {
+    throw new OutOfStockError(
+      'Vehicle is out of stock or requested quantity exceeds available stock'
+    );
+  }
+
+  return await prisma.vehicle.update({
+    where: { id },
+    data: { quantity: vehicle.quantity - amount },
+  });
 };
