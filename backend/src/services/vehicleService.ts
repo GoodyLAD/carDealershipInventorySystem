@@ -11,6 +11,15 @@ export interface CreateVehicleDTO {
   description?: string;
 }
 
+export interface VehicleSearchParams {
+  make?: string;
+  model?: string;
+  category?: string;
+  minPrice?: string | number;
+  maxPrice?: string | number;
+  query?: string;
+}
+
 export class NotFoundError extends Error {
   constructor(message: string) {
     super(message);
@@ -37,6 +46,44 @@ export const createVehicle = async (data: CreateVehicleDTO) => {
 
 export const getAllVehicles = async () => {
   return await prisma.vehicle.findMany({
+    orderBy: { createdAt: 'desc' },
+  });
+};
+
+export const searchVehiclesQuery = async (params: VehicleSearchParams) => {
+  const { make, model, category, minPrice, maxPrice, query } = params;
+  const whereClause: any = {};
+
+  if (make && typeof make === 'string') {
+    whereClause.make = { contains: make, mode: 'insensitive' };
+  }
+
+  if (model && typeof model === 'string') {
+    whereClause.model = { contains: model, mode: 'insensitive' };
+  }
+
+  if (category && typeof category === 'string' && category !== 'All') {
+    whereClause.category = { equals: category, mode: 'insensitive' };
+  }
+
+  if (minPrice || maxPrice) {
+    whereClause.price = {};
+    if (minPrice) whereClause.price.gte = parseFloat(minPrice as string);
+    if (maxPrice) whereClause.price.lte = parseFloat(maxPrice as string);
+  }
+
+  if (query && typeof query === 'string' && query.trim() !== '') {
+    const q = query.trim();
+    whereClause.OR = [
+      { make: { contains: q, mode: 'insensitive' } },
+      { model: { contains: q, mode: 'insensitive' } },
+      { category: { contains: q, mode: 'insensitive' } },
+      { description: { contains: q, mode: 'insensitive' } },
+    ];
+  }
+
+  return await prisma.vehicle.findMany({
+    where: whereClause,
     orderBy: { createdAt: 'desc' },
   });
 };

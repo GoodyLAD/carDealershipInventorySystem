@@ -1,6 +1,6 @@
 import { Request, Response } from 'express';
 import prisma from '../prisma';
-import { createVehicle, getAllVehicles } from '../services/vehicleService';
+import { createVehicle, getAllVehicles, searchVehiclesQuery } from '../services/vehicleService';
 
 export const getVehicles = async (req: Request, res: Response): Promise<Response> => {
   try {
@@ -14,43 +14,7 @@ export const getVehicles = async (req: Request, res: Response): Promise<Response
 
 export const searchVehicles = async (req: Request, res: Response): Promise<Response> => {
   try {
-    const { make, model, category, minPrice, maxPrice, query } = req.query;
-
-    const whereClause: any = {};
-
-    if (make && typeof make === 'string') {
-      whereClause.make = { contains: make, mode: 'insensitive' };
-    }
-
-    if (model && typeof model === 'string') {
-      whereClause.model = { contains: model, mode: 'insensitive' };
-    }
-
-    if (category && typeof category === 'string' && category !== 'All') {
-      whereClause.category = { equals: category, mode: 'insensitive' };
-    }
-
-    if (minPrice || maxPrice) {
-      whereClause.price = {};
-      if (minPrice) whereClause.price.gte = parseFloat(minPrice as string);
-      if (maxPrice) whereClause.price.lte = parseFloat(maxPrice as string);
-    }
-
-    if (query && typeof query === 'string' && query.trim() !== '') {
-      const q = query.trim();
-      whereClause.OR = [
-        { make: { contains: q, mode: 'insensitive' } },
-        { model: { contains: q, mode: 'insensitive' } },
-        { category: { contains: q, mode: 'insensitive' } },
-        { description: { contains: q, mode: 'insensitive' } },
-      ];
-    }
-
-    const vehicles = await prisma.vehicle.findMany({
-      where: whereClause,
-      orderBy: { createdAt: 'desc' },
-    });
-
+    const vehicles = await searchVehiclesQuery(req.query as any);
     return res.status(200).json(vehicles);
   } catch (error) {
     console.error('Search vehicles error:', error);
