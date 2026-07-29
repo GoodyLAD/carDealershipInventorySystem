@@ -108,3 +108,13 @@ export const updateVehicleDetails = async (id: string, data: Partial<CreateVehic
     },
   });
 };
+
+export const removeVehicle = async (id: string) => {
+  const existing = await prisma.vehicle.findUnique({ where: { id } });
+  if (!existing) {
+    throw new NotFoundError('Vehicle not found');
+  }
+
+  await prisma.vehicle.delete({ where: { id } });
+  return id;
+};
