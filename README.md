@@ -42,6 +42,41 @@ A full-stack RESTful Car Dealership Inventory Management application built with 
 
 ---
 
+## Test Coverage & Quality Report
+
+### Jest Test Suite Coverage Summary (`npm test -- --coverage`)
+
+```text
+-----------------------|---------|----------|---------|---------|---------------------------------------------
+File                   | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s                           
+-----------------------|---------|----------|---------|---------|---------------------------------------------
+All files              |   84.40 |    71.96 |   85.45 |   83.92 |                                             
+ src                   |   77.27 |    56.52 |   70.83 |   78.48 |                                             
+  app.ts               |   87.50 |   100.00 |    0.00 |   87.50 | 17,26                                       
+  prisma.ts            |   75.00 |    56.52 |   77.27 |   76.19 | 43-46,59-60,91-99,148                       
+ src/controllers       |   77.01 |    75.00 |  100.00 |   74.35 |                                             
+  authController.ts    |   68.42 |    50.00 |  100.00 |   64.70 | 13-17,33-34                                 
+  vehicleController.ts |   79.41 |    80.00 |  100.00 |   77.04 | 21-22,31-32,41-42,55-56,69-70,91-92,113-114 
+ src/middleware        |   96.55 |    84.61 |  100.00 |  100.00 |                                             
+  auth.ts              |   96.55 |    84.61 |  100.00 |  100.00 | 23-27                                       
+ src/routes            |  100.00 |   100.00 |  100.00 |  100.00 |                                             
+  authRoutes.ts        |  100.00 |   100.00 |  100.00 |  100.00 |                                             
+  vehicleRoutes.ts     |  100.00 |   100.00 |  100.00 |  100.00 |                                             
+ src/services          |   94.84 |    75.86 |   92.85 |   94.18 |                                             
+  authService.ts       |   90.62 |    66.66 |   75.00 |   90.00 | 21-22,41                                    
+  vehicleService.ts    |   96.92 |    77.55 |  100.00 |   96.42 | 90-91                                       
+ src/validators        |   76.47 |    69.23 |  100.00 |   74.46 |                                             
+  authValidator.ts     |   78.26 |    66.66 |  100.00 |   76.19 | 18,23-24,38-39                              
+  vehicleValidator.ts  |   75.00 |    70.58 |  100.00 |   73.07 | 34,40,45-46,65,70-71                        
+-----------------------|---------|----------|---------|---------|---------------------------------------------
+Test Suites: 9 passed, 9 total
+Tests:       37 passed, 37 total
+Snapshots:   0 total
+Time:        16.61 s
+```
+
+---
+
 ## Getting Started
 
 ### Prerequisites
