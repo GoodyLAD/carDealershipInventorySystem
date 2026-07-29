@@ -1,12 +1,10 @@
 import { Request, Response } from 'express';
 import prisma from '../prisma';
-import { createVehicle } from '../services/vehicleService';
+import { createVehicle, getAllVehicles } from '../services/vehicleService';
 
 export const getVehicles = async (req: Request, res: Response): Promise<Response> => {
   try {
-    const vehicles = await prisma.vehicle.findMany({
-      orderBy: { createdAt: 'desc' },
-    });
+    const vehicles = await getAllVehicles();
     return res.status(200).json(vehicles);
   } catch (error) {
     console.error('Get vehicles error:', error);

@@ -34,3 +34,9 @@ export const createVehicle = async (data: CreateVehicleDTO) => {
     },
   });
 };
+
+export const getAllVehicles = async () => {
+  return await prisma.vehicle.findMany({
+    orderBy: { createdAt: 'desc' },
+  });
+};
