@@ -5,7 +5,7 @@ export interface AuthenticatedUser {
   id: string;
   email: string;
   name: string;
-  role: string;
+  role: 'USER' | 'ADMIN' | string;
 }
 
 export interface AuthenticatedRequest extends Request {
@@ -14,13 +14,21 @@ export interface AuthenticatedRequest extends Request {
 
 const JWT_SECRET = process.env.JWT_SECRET || 'super_secret_car_dealership_jwt_key_2026';
 
+const extractBearerToken = (req: Request): string | null => {
+  const authHeader = req.headers['authorization'];
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return null;
+  }
+  const token = authHeader.substring(7).trim();
+  return token.length > 0 ? token : null;
+};
+
 export const authenticateToken = (
   req: AuthenticatedRequest,
   res: Response,
   next: NextFunction
 ): Response | void => {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.startsWith('Bearer ') ? authHeader.split(' ')[1] : null;
+  const token = extractBearerToken(req);
 
   if (!token) {
     return res.status(401).json({ error: 'Access token required' });
