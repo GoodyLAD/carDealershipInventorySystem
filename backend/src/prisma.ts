@@ -23,7 +23,7 @@ class InMemoryDatabase {
     {
       id: 'v-test-2',
       make: 'Porsche',
-      model: '911',
+      model: '911 GT3',
       category: 'Sports',
       year: 2023,
       price: 150000,
@@ -65,10 +65,15 @@ class InMemoryDatabase {
     findMany: async (args?: any) => {
       let result = [...this.vehicles];
       if (args?.where) {
-        const { make, category, price, OR } = args.where;
+        const { make, model, category, price, OR } = args.where;
         if (make?.contains) {
           result = result.filter((v) =>
             v.make.toLowerCase().includes(make.contains.toLowerCase())
+          );
+        }
+        if (model?.contains) {
+          result = result.filter((v) =>
+            v.model.toLowerCase().includes(model.contains.toLowerCase())
           );
         }
         if (category?.equals) {
