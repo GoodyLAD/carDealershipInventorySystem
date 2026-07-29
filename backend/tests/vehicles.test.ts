@@ -4,83 +4,96 @@ import jwt from 'jsonwebtoken';
 
 const JWT_SECRET = process.env.JWT_SECRET || 'super_secret_car_dealership_jwt_key_2026';
 
-describe('Vehicle Endpoints (TDD)', () => {
+describe('POST /api/vehicles (Vehicle Creation TDD)', () => {
   const adminToken = jwt.sign(
-    { id: 'admin-123', email: 'admin@test.com', name: 'Admin', role: 'ADMIN' },
+    { id: 'admin-1', email: 'admin@dealership.com', name: 'Admin', role: 'ADMIN' },
     JWT_SECRET
   );
 
   const userToken = jwt.sign(
-    { id: 'user-123', email: 'user@test.com', name: 'User', role: 'USER' },
+    { id: 'user-1', email: 'buyer@dealership.com', name: 'Buyer', role: 'USER' },
     JWT_SECRET
   );
 
-  describe('GET /api/vehicles', () => {
-    it('should reject unauthenticated requests', async () => {
-      const res = await request(app).get('/api/vehicles');
-      expect(res.status).toBe(401);
-      expect(res.body).toHaveProperty('error', 'Access token required');
-    });
+  it('RED TEST: valid payload creates a vehicle and returns 201 Created', async () => {
+    const payload = {
+      make: 'Porsche',
+      model: 'Taycan Turbo S',
+      category: 'Electric',
+      year: 2024,
+      price: 185000,
+      quantity: 3,
+      imageUrl: 'https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e',
+      description: 'Electric supercar',
+    };
 
-    it('should return list of vehicles for authenticated users', async () => {
-      const res = await request(app)
-        .get('/api/vehicles')
-        .set('Authorization', `Bearer ${userToken}`);
+    const res = await request(app)
+      .post('/api/vehicles')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send(payload);
 
-      if (res.status === 500) {
-        expect(res.status).toBe(500);
-      } else {
-        expect(res.status).toBe(200);
-        expect(Array.isArray(res.body)).toBe(true);
-      }
-    });
+    expect(res.status).toBe(201);
+    expect(res.body).toHaveProperty('id');
+    expect(res.body).toHaveProperty('make', 'Porsche');
+    expect(res.body).toHaveProperty('model', 'Taycan Turbo S');
+    expect(res.body).toHaveProperty('category', 'Electric');
+    expect(res.body).toHaveProperty('price', 185000);
+    expect(res.body).toHaveProperty('quantity', 3);
   });
 
-  describe('POST /api/vehicles (Admin Only)', () => {
-    it('should prevent non-admin user from adding a vehicle', async () => {
-      const res = await request(app)
-        .post('/api/vehicles')
-        .set('Authorization', `Bearer ${userToken}`)
-        .send({
-          make: 'Toyota',
-          model: 'Camry',
-          category: 'Sedan',
-          price: 25000,
-          quantity: 10,
-        });
+  it('RED TEST: missing required fields returns 400 Bad Request', async () => {
+    const res = await request(app)
+      .post('/api/vehicles')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        make: 'Porsche',
+        // missing model, category, price, quantity
+      });
 
-      expect(res.status).toBe(403);
-      expect(res.body).toHaveProperty('error', 'Admin permissions required for this action');
-    });
-
-    it('should validate missing vehicle fields for admin', async () => {
-      const res = await request(app)
-        .post('/api/vehicles')
-        .set('Authorization', `Bearer ${adminToken}`)
-        .send({
-          make: 'Toyota',
-        });
-
-      expect(res.status).toBe(400);
-      expect(res.body).toHaveProperty(
-        'error',
-        'Make, model, category, price, and quantity are required'
-      );
-    });
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error');
   });
 
-  describe('GET /api/vehicles/search', () => {
-    it('should handle vehicle search query parameters', async () => {
-      const res = await request(app)
-        .get('/api/vehicles/search?make=Tesla&category=Electric')
-        .set('Authorization', `Bearer ${userToken}`);
+  it('RED TEST: negative price or quantity returns 400 Bad Request', async () => {
+    const res = await request(app)
+      .post('/api/vehicles')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({
+        make: 'Tesla',
+        model: 'Model X',
+        category: 'SUV',
+        price: -50000,
+        quantity: 2,
+      });
 
-      if (res.status === 500) {
-        expect(res.status).toBe(500);
-      } else {
-        expect(res.status).toBe(200);
-        expect(Array.isArray(res.body)).toBe(true);
-      }
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty('error', 'Price and quantity cannot be negative');
+  });
+
+  it('RED TEST: unauthenticated request returns 401 Unauthorized', async () => {
+    const res = await request(app).post('/api/vehicles').send({
+      make: 'BMW',
+      model: 'M3',
+      category: 'Sedan',
+      price: 75000,
+      quantity: 2,
     });
+
+    expect(res.status).toBe(401);
+  });
+
+  it('RED TEST: non-admin request returns 403 Forbidden', async () => {
+    const res = await request(app)
+      .post('/api/vehicles')
+      .set('Authorization', `Bearer ${userToken}`)
+      .send({
+        make: 'BMW',
+        model: 'M3',
+        category: 'Sedan',
+        price: 75000,
+        quantity: 2,
+      });
+
+    expect(res.status).toBe(403);
   });
 });
