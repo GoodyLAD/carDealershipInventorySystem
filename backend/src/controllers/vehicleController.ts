@@ -7,8 +7,10 @@ import {
   updateVehicleDetails,
   removeVehicle,
   processVehiclePurchase,
+  processVehicleRestock,
   NotFoundError,
   OutOfStockError,
+  InvalidAmountError,
 } from '../services/vehicleService';
 
 export const getVehicles = async (req: Request, res: Response): Promise<Response> => {
@@ -94,27 +96,20 @@ export const purchaseVehicle = async (req: Request, res: Response): Promise<Resp
 export const restockVehicle = async (req: Request, res: Response): Promise<Response> => {
   try {
     const { id } = req.params;
-    const amount = req.body.amount ? parseInt(req.body.amount, 10) : 5;
-
-    if (amount <= 0) {
-      return res.status(400).json({ error: 'Restock amount must be greater than zero' });
-    }
-
-    const vehicle = await prisma.vehicle.findUnique({ where: { id } });
-    if (!vehicle) {
-      return res.status(404).json({ error: 'Vehicle not found' });
-    }
-
-    const updated = await prisma.vehicle.update({
-      where: { id },
-      data: { quantity: vehicle.quantity + amount },
-    });
+    const amount = req.body.amount !== undefined ? parseInt(req.body.amount, 10) : 5;
+    const updated = await processVehicleRestock(id, amount);
 
     return res.status(200).json({
       message: 'Vehicle restocked successfully',
       vehicle: updated,
     });
-  } catch (error) {
+  } catch (error: any) {
+    if (error instanceof NotFoundError) {
+      return res.status(404).json({ error: error.message });
+    }
+    if (error instanceof InvalidAmountError) {
+      return res.status(400).json({ error: error.message });
+    }
     console.error('Restock vehicle error:', error);
     return res.status(500).json({ error: 'Failed to restock vehicle' });
   }

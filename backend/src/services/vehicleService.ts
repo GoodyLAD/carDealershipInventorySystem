@@ -34,6 +34,13 @@ export class OutOfStockError extends Error {
   }
 }
 
+export class InvalidAmountError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'InvalidAmountError';
+  }
+}
+
 export const createVehicle = async (data: CreateVehicleDTO) => {
   return await prisma.vehicle.create({
     data: {
@@ -141,5 +148,21 @@ export const processVehiclePurchase = async (id: string, amount: number = 1) => 
   return await prisma.vehicle.update({
     where: { id },
     data: { quantity: vehicle.quantity - amount },
+  });
+};
+
+export const processVehicleRestock = async (id: string, amount: number = 5) => {
+  if (amount <= 0) {
+    throw new InvalidAmountError('Restock amount must be greater than zero');
+  }
+
+  const vehicle = await prisma.vehicle.findUnique({ where: { id } });
+  if (!vehicle) {
+    throw new NotFoundError('Vehicle not found');
+  }
+
+  return await prisma.vehicle.update({
+    where: { id },
+    data: { quantity: vehicle.quantity + amount },
   });
 };
