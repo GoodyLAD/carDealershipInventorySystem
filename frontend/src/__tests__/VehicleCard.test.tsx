@@ -1,0 +1,49 @@
+import React from 'react';
+import { render, screen } from '@testing-library/react';
+import { describe, it, expect, vi } from 'vitest';
+import { VehicleCard } from '../components/VehicleCard';
+import { AuthProvider } from '../context/AuthContext';
+import { Vehicle } from '../types/vehicle';
+
+const sampleVehicle: Vehicle = {
+  id: 'v1',
+  make: 'Tesla',
+  model: 'Model S',
+  category: 'Electric',
+  year: 2024,
+  price: 90000,
+  quantity: 3,
+  description: 'Fast electric car',
+};
+
+const outOfStockVehicle: Vehicle = {
+  ...sampleVehicle,
+  id: 'v2',
+  quantity: 0,
+};
+
+describe('VehicleCard Component (Vitest + RTL)', () => {
+  it('renders vehicle make, model, category, and price', () => {
+    render(
+      <AuthProvider>
+        <VehicleCard vehicle={sampleVehicle} onPurchase={vi.fn()} />
+      </AuthProvider>
+    );
+
+    expect(screen.getByText('Tesla')).toBeInTheDocument();
+    expect(screen.getByText('Model S')).toBeInTheDocument();
+    expect(screen.getByText('Electric')).toBeInTheDocument();
+    expect(screen.getByText('$90,000')).toBeInTheDocument();
+  });
+
+  it('disables the Purchase button when stock quantity is zero', () => {
+    render(
+      <AuthProvider>
+        <VehicleCard vehicle={outOfStockVehicle} onPurchase={vi.fn()} />
+      </AuthProvider>
+    );
+
+    const button = screen.getByRole('button', { name: /out of stock/i });
+    expect(button).toBeDisabled();
+  });
+});

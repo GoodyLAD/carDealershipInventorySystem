@@ -1,0 +1,26 @@
+import { Router } from 'express';
+import {
+  getVehicles,
+  searchVehicles,
+  addVehicle,
+  updateVehicle,
+  deleteVehicle,
+  purchaseVehicle,
+  restockVehicle,
+} from '../controllers/vehicleController';
+import { authenticateToken, requireAdmin } from '../middleware/auth';
+
+const router = Router();
+
+// Protected routes (Requires valid JWT)
+router.get('/', authenticateToken, getVehicles);
+router.get('/search', authenticateToken, searchVehicles);
+router.post('/:id/purchase', authenticateToken, purchaseVehicle);
+
+// Admin-only protected routes
+router.post('/', authenticateToken, requireAdmin, addVehicle);
+router.put('/:id', authenticateToken, requireAdmin, updateVehicle);
+router.delete('/:id', authenticateToken, requireAdmin, deleteVehicle);
+router.post('/:id/restock', authenticateToken, requireAdmin, restockVehicle);
+
+export default router;

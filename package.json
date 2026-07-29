@@ -1,0 +1,15 @@
+{
+  "name": "car-dealership-inventory-system",
+  "version": "1.0.0",
+  "description": "Full-stack Car Dealership Inventory System with Express REST API, Prisma PostgreSQL (Supabase), JWT Auth, React SPA, Tailwind CSS, Jest, and Vitest.",
+  "scripts": {
+    "dev:backend": "npm --prefix backend run dev",
+    "dev:frontend": "npm --prefix frontend run dev",
+    "test:backend": "npm --prefix backend run test",
+    "test:frontend": "npm --prefix frontend run test",
+    "test": "npm run test:backend && npm run test:frontend"
+  },
+  "keywords": ["car-dealership", "express", "prisma", "supabase", "react", "tailwind", "jwt", "tdd"],
+  "author": "",
+  "license": "MIT"
+}
