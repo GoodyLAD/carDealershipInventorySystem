@@ -87,3 +87,24 @@ export const searchVehiclesQuery = async (params: VehicleSearchParams) => {
     orderBy: { createdAt: 'desc' },
   });
 };
+
+export const updateVehicleDetails = async (id: string, data: Partial<CreateVehicleDTO>) => {
+  const existing = await prisma.vehicle.findUnique({ where: { id } });
+  if (!existing) {
+    throw new NotFoundError('Vehicle not found');
+  }
+
+  return await prisma.vehicle.update({
+    where: { id },
+    data: {
+      ...(data.make !== undefined && { make: data.make }),
+      ...(data.model !== undefined && { model: data.model }),
+      ...(data.category !== undefined && { category: data.category }),
+      ...(data.year !== undefined && { year: Number(data.year) }),
+      ...(data.price !== undefined && { price: Number(data.price) }),
+      ...(data.quantity !== undefined && { quantity: Number(data.quantity) }),
+      ...(data.imageUrl !== undefined && { imageUrl: data.imageUrl }),
+      ...(data.description !== undefined && { description: data.description }),
+    },
+  });
+};
