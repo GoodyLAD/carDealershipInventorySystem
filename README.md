@@ -80,63 +80,133 @@ Time:        16.61 s
 ## Getting Started
 
 ### Prerequisites
-- Node.js (v18 or higher)
-- npm or yarn
+- **Node.js** v18 or higher
+- **npm** v9 or higher
+- Git
 
-### Environment Setup
+> **No database required to run locally.** If `DATABASE_URL` is not configured or Supabase is unreachable, the backend automatically falls back to a fully seeded **in-memory database** with demo Indian vehicles and two preset accounts. All features (purchase, restock, search, admin) work in fallback mode.
 
-In `backend/.env` (or copy from `backend/.env.example`):
+---
+
+### 1. Clone the Repository
+
+```bash
+git clone https://github.com/<your-username>/carDealershipInventorySystem.git
+cd carDealershipInventorySystem
+```
+
+---
+
+### 2. Install Dependencies
+
+```bash
+# Backend
+cd backend
+npm install
+
+# Frontend
+cd ../frontend
+npm install
+```
+
+---
+
+### 3. Configure Environment Variables
+
+```bash
+# Copy the example env file
+cp backend/.env.example backend/.env
+```
+
+Then open `backend/.env` and fill in your values:
 
 ```env
 PORT=5000
 JWT_SECRET=super_secret_car_dealership_jwt_key_2026
 
-# Connect to Postgres via Supabase transaction pooler
-DATABASE_URL="postgresql://postgres.qvtaehdnnnjookthveym:[YOUR-PASSWORD]@aws-1-ap-northeast-2.pooler.supabase.com:6543/postgres?pgbouncer=true"
-
-# Connect to Postgres via Supabase session pooler (for migrations)
-DIRECT_URL="postgresql://postgres.qvtaehdnnnjookthveym:[YOUR-PASSWORD]@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres"
+# Optional — leave blank to use in-memory database fallback
+DATABASE_URL="postgresql://postgres.<PROJECT-REF>:<PASSWORD>@aws-1-ap-northeast-2.pooler.supabase.com:6543/postgres?pgbouncer=true"
+DIRECT_URL="postgresql://postgres.<PROJECT-REF>:<PASSWORD>@aws-1-ap-northeast-2.pooler.supabase.com:5432/postgres"
 ```
 
-### Running Locally
+> If you skip the Supabase credentials, the app runs fully offline via the built-in in-memory fallback — no setup required.
 
-1. **Install Dependencies**:
-   ```bash
-   cd backend && npm install
-   cd ../frontend && npm install
-   ```
+---
 
-2. **Database Migration & Seeding**:
-   ```bash
-   cd backend
-   npx prisma db push
-   npx ts-node prisma/seed.ts
-   ```
+### 4. (Optional) Database Migration & Seeding
 
-3. **Start Servers**:
-   - Backend API:
-     ```bash
-     cd backend && npm run dev
-     # API running on http://localhost:5000
-     ```
-   - Frontend SPA:
-     ```bash
-     cd frontend && npm run dev
-     # SPA running on http://localhost:3000
-     ```
+Only needed if you have a real Supabase PostgreSQL instance configured:
+
+```bash
+cd backend
+npx prisma db push          # Sync schema to Supabase
+npx ts-node prisma/seed.ts  # Seed Indian vehicle data and demo users
+```
+
+---
+
+### 5. Start the Servers
+
+**Terminal 1 — Backend API (port 5000):**
+```bash
+cd backend
+npm run dev
+```
+
+**Terminal 2 — Frontend SPA (port 3000):**
+```bash
+cd frontend
+npm run dev
+```
+
+Then open **http://localhost:3000** in your browser.
+
+---
+
+### 6. Demo Accounts (Preset)
+
+| Role | Email | Password |
+|:---|:---|:---|
+| **Admin** | `admin@dealership.com` | `AdminSecret123!` |
+| **Buyer** | `buyer@dealership.com` | `UserSecret123!` |
+
+---
+
+### 7. Verify Setup — Run All Tests
+
+```bash
+# From the project root — runs backend (Jest) + frontend (Vitest) together
+npm test
+```
+
+Expected output:
+```
+Test Suites: 9 passed, 9 total   ← Backend
+Tests:       37 passed, 37 total
+Test Files:  4 passed (4)        ← Frontend
+Tests:       13 passed (13)
+```
 
 ---
 
 ## Test Execution (TDD)
 
-### Running Backend API Tests (Jest + Supertest)
+### Backend API Tests (Jest + Supertest)
 ```bash
 cd backend
 npm test
+
+# With coverage report
+npm test -- --coverage
 ```
 
-### Running Frontend Tests (Vitest + React Testing Library)
+### Frontend Tests (Vitest + React Testing Library)
 ```bash
 cd frontend
+npm test
+```
+
+### Run Both (from root)
+```bash
 npm test
 ```
