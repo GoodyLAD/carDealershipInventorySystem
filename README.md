@@ -2,6 +2,8 @@
 
 A full-stack RESTful Car Dealership Inventory Management application built with **Node.js, Express, TypeScript, Prisma, Supabase (hosted PostgreSQL), React, Vite, and Tailwind CSS**.
 
+🚀 **Live Vercel Deployment**: [https://car-dealership-inventory-system-opal.vercel.app/](https://car-dealership-inventory-system-opal.vercel.app/)
+
 > **Note on Supabase & Authentication Architecture**:  
 > Supabase is utilized **strictly as a hosted PostgreSQL database engine** accessed via Prisma ORM using standard PostgreSQL connection strings (`DATABASE_URL` transaction pooler & `DIRECT_URL` for migrations). This application does **NOT** use Supabase Auth or the Supabase Client SDK. All authentication, password hashing (bcrypt), JWT generation/validation, and role-based access control (Admin vs. User) are built directly within the Node.js/Express backend API.
 
