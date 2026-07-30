@@ -4,6 +4,7 @@ import { describe, it, expect, vi } from 'vitest';
 import { VehicleCard } from '../components/VehicleCard';
 import { AuthProvider } from '../context/AuthContext';
 import { Vehicle } from '../types/vehicle';
+import { formatRupee } from '../utils/currency';
 
 const sampleVehicle: Vehicle = {
   id: 'v1',
@@ -33,7 +34,7 @@ describe('VehicleCard Component (Vitest + RTL)', () => {
     expect(screen.getByText('Tesla')).toBeInTheDocument();
     expect(screen.getByText('Model S')).toBeInTheDocument();
     expect(screen.getByText('Electric')).toBeInTheDocument();
-    expect(screen.getByText('$90,000')).toBeInTheDocument();
+    expect(screen.getByText(formatRupee(90000))).toBeInTheDocument();
   });
 
   it('Purchase button is disabled when quantity is zero', () => {

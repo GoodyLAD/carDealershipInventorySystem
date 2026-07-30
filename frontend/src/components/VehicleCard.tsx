@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Vehicle } from '../types/vehicle';
 import { useAuth } from '../context/AuthContext';
 import { isAvailableInStock } from '../utils/stock';
+import { formatRupee } from '../utils/currency';
 import { ShoppingBag, Edit3, Trash2, RefreshCw, CheckCircle2, ShieldAlert, Sparkles } from 'lucide-react';
 
 interface VehicleCardProps {
@@ -79,11 +80,11 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({
           )}
         </div>
 
-        {/* Price Tag */}
+        {/* Price Tag in Indian Rupees */}
         <div className="absolute bottom-3 left-3">
-          <span className="text-xs text-slate-300 block font-medium">Starting at</span>
+          <span className="text-xs text-slate-300 block font-medium">Ex-Showroom Price</span>
           <span className="text-2xl font-extrabold text-white tracking-tight">
-            ${vehicle.price.toLocaleString()}
+            {formatRupee(vehicle.price)}
           </span>
         </div>
       </div>
@@ -130,7 +131,7 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({
             ) : isBuying ? (
               <>
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Processing...</span>
+                <span>Processing Order...</span>
               </>
             ) : isOutOfStock ? (
               <span>Out of Stock</span>
@@ -139,7 +140,7 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({
             ) : (
               <>
                 <ShoppingBag className="w-4 h-4" />
-                <span>Purchase Now</span>
+                <span>Buy Now ({formatRupee(vehicle.price)})</span>
               </>
             )}
           </button>

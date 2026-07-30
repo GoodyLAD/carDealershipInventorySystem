@@ -1,92 +1,139 @@
 import React from 'react';
 import { useAuth } from '../context/AuthContext';
-import { Car, ShieldCheck, User as UserIcon, LogOut, LogIn, UserPlus, PlusCircle } from 'lucide-react';
+import { Car, LogIn, UserPlus, LogOut, Shield, PlusCircle, Sparkles, Award, ShoppingBag } from 'lucide-react';
 
 interface NavbarProps {
   onOpenAuth: (mode: 'login' | 'register') => void;
   onOpenAddVehicle: () => void;
+  onViewPurchases?: () => void;
+  onViewShowroom?: () => void;
+  currentView?: 'showroom' | 'purchases';
+  purchasedCount?: number;
 }
 
-export const Navbar: React.FC<NavbarProps> = ({ onOpenAuth, onOpenAddVehicle }) => {
+export const Navbar: React.FC<NavbarProps> = ({
+  onOpenAuth,
+  onOpenAddVehicle,
+  onViewPurchases,
+  onViewShowroom,
+  currentView = 'showroom',
+  purchasedCount = 0,
+}) => {
   const { user, isAuthenticated, isAdmin, logout } = useAuth();
 
   return (
-    <header className="sticky top-0 z-40 w-full glass-card border-b border-slate-800/80">
+    <header className="sticky top-0 z-40 w-full backdrop-blur-xl bg-slate-950/80 border-b border-slate-800/80 shadow-2xl">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between">
         
         {/* Brand Logo */}
-        <div className="flex items-center space-x-3 cursor-pointer">
-          <div className="w-12 h-12 rounded-xl bg-gradient-to-tr from-brand-600 via-brand-accent to-purple-600 p-0.5 shadow-lg shadow-brand-500/20">
-            <div className="w-full h-full bg-dark-900 rounded-[10px] flex items-center justify-center">
-              <Car className="w-7 h-7 text-brand-accent" />
-            </div>
+        <div
+          onClick={onViewShowroom}
+          className="flex items-center space-x-3 cursor-pointer group"
+        >
+          <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-600 via-brand-500 to-cyan-400 flex items-center justify-center shadow-lg shadow-brand-500/30 group-hover:scale-105 transition-transform duration-300">
+            <Car className="w-6 h-6 text-white" />
           </div>
           <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight">
-              <span className="text-gradient">APEX</span> <span className="text-white">MOTORS</span>
-            </h1>
-            <p className="text-xs text-slate-400 font-medium tracking-wide">
-              INVENTORY MANAGEMENT SYSTEM
-            </p>
+            <div className="flex items-center space-x-1.5">
+              <span className="text-xl font-black text-white tracking-tight">APEX</span>
+              <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-brand-500/20 text-brand-accent border border-brand-500/30">
+                MOTORS INDIA
+              </span>
+            </div>
+            <span className="text-[11px] font-medium text-slate-400 tracking-wider uppercase block">
+              Inventory & Delivery Vault
+            </span>
           </div>
         </div>
 
-        {/* User Actions */}
+        {/* Action Controls */}
         <div className="flex items-center space-x-3 sm:space-x-4">
-          {isAuthenticated ? (
-            <>
-              {isAdmin && (
-                <button
-                  onClick={onOpenAddVehicle}
-                  className="hidden sm:flex items-center space-x-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-brand-accent hover:from-brand-500 hover:to-cyan-400 text-white font-semibold text-sm shadow-lg shadow-brand-500/25 transition-all transform hover:-translate-y-0.5 active:translate-y-0"
-                >
-                  <PlusCircle className="w-4 h-4" />
-                  <span>Add Vehicle</span>
-                </button>
-              )}
+          
+          {/* Showroom View Toggle */}
+          <button
+            onClick={onViewShowroom}
+            className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 ${
+              currentView === 'showroom'
+                ? 'bg-brand-500/20 border border-brand-500/40 text-brand-accent'
+                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+            }`}
+          >
+            <Car className="w-4 h-4" />
+            <span className="hidden sm:inline">Showroom</span>
+          </button>
 
-              {/* User Pill */}
-              <div className="flex items-center space-x-3 px-3 py-1.5 rounded-full bg-slate-800/80 border border-slate-700/60">
-                <div className="w-8 h-8 rounded-full bg-brand-500/20 text-brand-accent flex items-center justify-center font-bold text-xs">
-                  {user?.name.charAt(0).toUpperCase()}
-                </div>
-                <div className="hidden md:block text-left pr-1">
-                  <div className="text-xs font-semibold text-slate-200">{user?.name}</div>
-                  <div className="flex items-center space-x-1">
-                    {isAdmin ? (
-                      <span className="text-[10px] font-bold tracking-wider uppercase text-amber-400 flex items-center">
-                        <ShieldCheck className="w-3 h-3 mr-0.5 inline" /> Admin
-                      </span>
-                    ) : (
-                      <span className="text-[10px] font-medium text-slate-400">Customer</span>
-                    )}
-                  </div>
-                </div>
+          {/* Purchased Garage Toggle for Buyer */}
+          {isAuthenticated && (
+            <button
+              onClick={onViewPurchases}
+              className={`px-3.5 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 relative ${
+                currentView === 'purchases'
+                  ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-400'
+                  : 'bg-slate-900 border border-slate-800 text-slate-300 hover:bg-slate-800'
+              }`}
+            >
+              <Award className="w-4 h-4 text-emerald-400" />
+              <span>My Garage & Papers</span>
+              {purchasedCount > 0 && (
+                <span className="ml-1 px-1.5 py-0.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-extrabold">
+                  {purchasedCount}
+                </span>
+              )}
+            </button>
+          )}
+
+          {/* Admin Add Vehicle Action */}
+          {isAdmin && currentView === 'showroom' && (
+            <button
+              onClick={onOpenAddVehicle}
+              className="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-accent hover:from-brand-500 hover:to-cyan-400 text-white font-bold text-xs shadow-lg shadow-brand-500/25 transition transform hover:-translate-y-0.5"
+            >
+              <PlusCircle className="w-4 h-4" />
+              <span className="hidden sm:inline">Add Vehicle</span>
+            </button>
+          )}
+
+          {/* Auth Actions */}
+          {isAuthenticated ? (
+            <div className="flex items-center space-x-3 border-l border-slate-800 pl-3 sm:pl-4">
+              <div className="hidden md:flex flex-col text-right">
+                <span className="text-xs font-bold text-slate-200">{user?.name}</span>
+                <span className="text-[10px] font-semibold text-brand-accent flex items-center justify-end">
+                  {isAdmin ? (
+                    <>
+                      <Shield className="w-3 h-3 text-amber-400 mr-0.5" />
+                      <span className="text-amber-400">Dealership Admin</span>
+                    </>
+                  ) : (
+                    'Verified Buyer'
+                  )}
+                </span>
               </div>
 
               <button
                 onClick={logout}
-                title="Log out"
-                className="p-2.5 rounded-xl bg-slate-800/60 hover:bg-rose-500/20 hover:text-rose-400 text-slate-400 border border-slate-700/50 transition-colors"
+                className="p-2 rounded-xl bg-slate-900 hover:bg-rose-500/20 text-slate-400 hover:text-rose-300 border border-slate-800 transition"
+                title="Log Out"
               >
-                <LogOut className="w-5 h-5" />
+                <LogOut className="w-4 h-4" />
               </button>
-            </>
+            </div>
           ) : (
-            <div className="flex items-center space-x-2 sm:space-x-3">
+            <div className="flex items-center space-x-2">
               <button
                 onClick={() => onOpenAuth('login')}
-                className="flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 border border-slate-700/60 text-sm font-medium transition-all"
+                className="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-200 text-xs font-bold border border-slate-800 transition"
               >
                 <LogIn className="w-4 h-4 text-brand-accent" />
                 <span>Log In</span>
               </button>
+
               <button
                 onClick={() => onOpenAuth('register')}
-                className="flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-accent hover:from-brand-500 hover:to-cyan-400 text-white text-sm font-semibold shadow-lg shadow-brand-500/20 transition-all"
+                className="flex items-center space-x-1.5 px-3.5 py-2 rounded-xl bg-gradient-to-r from-brand-600 to-brand-accent hover:from-brand-500 hover:to-cyan-400 text-white font-bold text-xs shadow-lg shadow-brand-500/25 transition"
               >
                 <UserPlus className="w-4 h-4" />
-                <span>Register</span>
+                <span className="hidden sm:inline">Register</span>
               </button>
             </div>
           )}

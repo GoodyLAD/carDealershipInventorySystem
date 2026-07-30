@@ -4,110 +4,108 @@ import bcrypt from 'bcryptjs';
 const prisma = new PrismaClient();
 
 async function main() {
-  console.log('🌱 Seeding database...');
+  console.log('🌱 Seeding database with Indian Dealership Inventory...');
 
-  // Create Admin User
-  const adminPassword = await bcrypt.hash('AdminSecret123!', 10);
-  const admin = await prisma.user.upsert({
-    where: { email: 'admin@dealership.com' },
-    update: {},
-    create: {
+  // Clean existing data
+  await prisma.vehicle.deleteMany({});
+  await prisma.user.deleteMany({});
+
+  const adminPasswordHash = await bcrypt.hash('AdminSecret123!', 10);
+  const buyerPasswordHash = await bcrypt.hash('UserSecret123!', 10);
+
+  const admin = await prisma.user.create({
+    data: {
       email: 'admin@dealership.com',
+      passwordHash: adminPasswordHash,
       name: 'Executive Admin',
-      passwordHash: adminPassword,
       role: 'ADMIN',
     },
   });
 
-  // Create Standard User
-  const userPassword = await bcrypt.hash('UserSecret123!', 10);
-  const user = await prisma.user.upsert({
-    where: { email: 'buyer@dealership.com' },
-    update: {},
-    create: {
+  const user = await prisma.user.create({
+    data: {
       email: 'buyer@dealership.com',
-      name: 'Alex Buyer',
-      passwordHash: userPassword,
+      passwordHash: buyerPasswordHash,
+      name: 'Rajesh Sharma',
       role: 'USER',
     },
   });
 
   console.log('👤 Users created:', { admin: admin.email, user: user.email });
 
-  // Sample Vehicles
-  const vehiclesData = [
+  const vehicles = [
     {
-      make: 'Tesla',
-      model: 'Model S Plaid',
+      make: 'Tata',
+      model: 'Nexon EV Max',
       category: 'Electric',
       year: 2024,
-      price: 89990,
+      price: 1849000,
       quantity: 5,
-      imageUrl: 'https://images.unsplash.com/photo-1617788138017-80ad40651399?auto=format&fit=crop&q=80&w=800',
-      description: 'Tri-Motor All-Wheel Drive, 1,020 hp, 0-60 mph in 1.99s, futuristic luxury sedan.',
+      imageUrl: 'https://images.unsplash.com/photo-1563720223185-11003d516935?auto=format&fit=crop&q=80&w=800',
+      description: 'Long-range electric SUV with 453km range, 3-phase permanent magnet synchronous motor, and ventilated front seats.',
     },
     {
-      make: 'Porsche',
-      model: '911 GT3 RS',
-      category: 'Sports',
-      year: 2023,
-      price: 241300,
+      make: 'Mahindra',
+      model: 'Thar Roxx 4x4',
+      category: 'SUV',
+      year: 2024,
+      price: 2249000,
+      quantity: 3,
+      imageUrl: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=800',
+      description: '2.0L mStallion Turbo Petrol, Intelliprompt 4X4 system, panoramic sunroof, and Level 2 ADAS suite.',
+    },
+    {
+      make: 'Hyundai',
+      model: 'Creta N Line',
+      category: 'SUV',
+      year: 2024,
+      price: 1999000,
+      quantity: 4,
+      imageUrl: 'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&q=80&w=800',
+      description: '1.5L Turbo GDi Petrol engine delivering 160 PS with twin tip exhaust, N Line sporty acoustics and red interior accents.',
+    },
+    {
+      make: 'Mahindra',
+      model: 'XUV700 AX7 Luxury',
+      category: 'SUV',
+      year: 2024,
+      price: 2699000,
       quantity: 2,
-      imageUrl: 'https://images.unsplash.com/photo-1614162692292-7ac56d7f7f1e?auto=format&fit=crop&q=80&w=800',
-      description: 'Naturally aspirated 4.0L flat-6 engine, active aerodynamics, track legend.',
+      imageUrl: 'https://images.unsplash.com/photo-1519641471654-76ce0107ad1b?auto=format&fit=crop&q=80&w=800',
+      description: '2.2L mHawk Diesel engine producing 185 bhp, 3D Sony 12-speaker audio system, and blind-view monitor.',
+    },
+    {
+      make: 'Maruti Suzuki',
+      model: 'Swift ZXi+ Automatic',
+      category: 'Hatchback',
+      year: 2024,
+      price: 964000,
+      quantity: 8,
+      imageUrl: 'https://images.unsplash.com/photo-1541899481282-d53bffe3c35d?auto=format&fit=crop&q=80&w=800',
+      description: '1.2L Z-Series 3-cylinder petrol engine with 25.75 km/l fuel efficiency, 9-inch SmartPlay Pro+ touchscreen.',
     },
     {
       make: 'BMW',
       model: 'M5 Competition',
-      category: 'Sedan',
+      category: 'Sports',
       year: 2024,
-      price: 109900,
-      quantity: 4,
-      imageUrl: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&q=80&w=800',
-      description: 'TwinPower Turbo V8 delivering 617 horsepower with M xDrive precision.',
-    },
-    {
-      make: 'Rivian',
-      model: 'R1T Adventure',
-      category: 'Truck',
-      year: 2024,
-      price: 79000,
-      quantity: 3,
-      imageUrl: 'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=800',
-      description: 'Quad-Motor AWD electric adventure truck designed for any terrain.',
-    },
-    {
-      make: 'Mercedes-Benz',
-      model: 'G 63 AMG',
-      category: 'SUV',
-      year: 2024,
-      price: 179000,
+      price: 19800000,
       quantity: 1,
-      imageUrl: 'https://images.unsplash.com/photo-1520050206274-a1ae44613e6d?auto=format&fit=crop&q=80&w=800',
-      description: 'Iconic luxury off-roader with handcrafted AMG 4.0L V8 biturbo engine.',
-    },
-    {
-      make: 'Audi',
-      model: 'RS e-tron GT',
-      category: 'Electric',
-      year: 2024,
-      price: 147100,
-      quantity: 0,
-      imageUrl: 'https://images.unsplash.com/photo-1603584173870-7f23fdae1b7a?auto=format&fit=crop&q=80&w=800',
-      description: 'Pure electric grand tourer with launch control boosting output up to 637 hp.',
+      imageUrl: 'https://images.unsplash.com/photo-1555215695-3004980ad54e?auto=format&fit=crop&q=80&w=800',
+      description: '4.4L TwinPower Turbo V8 engine generating 625 hp, 0-100 km/h in 3.3s, M Carbon ceramic brakes.',
     },
   ];
 
-  for (const item of vehiclesData) {
-    await prisma.vehicle.create({ data: item });
+  for (const v of vehicles) {
+    await prisma.vehicle.create({ data: v });
   }
 
-  console.log(`🚗 Seeded ${vehiclesData.length} sample vehicles.`);
+  console.log(`🚗 Seeded ${vehicles.length} Indian vehicles successfully.`);
 }
 
 main()
   .catch((e) => {
-    console.error('Seeding error:', e);
+    console.error(e);
     process.exit(1);
   })
   .finally(async () => {
