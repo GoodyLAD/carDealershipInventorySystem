@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Vehicle } from '../types/vehicle';
 import { useAuth } from '../context/AuthContext';
+import { isAvailableInStock } from '../utils/stock';
 import { ShoppingBag, Edit3, Trash2, RefreshCw, CheckCircle2, ShieldAlert, Sparkles } from 'lucide-react';
 
 interface VehicleCardProps {
@@ -22,8 +23,11 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({
   const [isBuying, setIsBuying] = useState(false);
   const [justPurchased, setJustPurchased] = useState(false);
 
+  const isStockAvailable = isAvailableInStock(vehicle.quantity);
+  const isOutOfStock = !isStockAvailable;
+
   const handlePurchaseClick = async () => {
-    if (vehicle.quantity <= 0 || isBuying) return;
+    if (isOutOfStock || isBuying) return;
     setIsBuying(true);
     try {
       await onPurchase(vehicle);
@@ -35,8 +39,6 @@ export const VehicleCard: React.FC<VehicleCardProps> = ({
       setIsBuying(false);
     }
   };
-
-  const isOutOfStock = vehicle.quantity === 0;
 
   return (
     <div className="glass-card rounded-2xl overflow-hidden border border-slate-800 flex flex-col justify-between group hover:border-brand-500/40 transition-all duration-300 transform hover:-translate-y-1 hover:shadow-2xl hover:shadow-brand-500/10">
