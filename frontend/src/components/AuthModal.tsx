@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
+import { validateLoginForm, validateRegisterForm } from '../utils/validation';
 import { X, Lock, Mail, User as UserIcon, ShieldCheck, KeyRound } from 'lucide-react';
 
 interface AuthModalProps {
@@ -39,8 +40,20 @@ export const AuthModal: React.FC<AuthModalProps> = ({ isOpen, initialMode, onClo
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLoading(true);
     setError(null);
+
+    // Form Validation using extracted utility
+    const validation =
+      mode === 'login'
+        ? validateLoginForm(email, password)
+        : validateRegisterForm(email, password, name);
+
+    if (!validation.isValid) {
+      setError(validation.error);
+      return;
+    }
+
+    setLoading(true);
 
     const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/register';
     const payload =
