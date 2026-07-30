@@ -23,7 +23,7 @@ const outOfStockVehicle: Vehicle = {
 };
 
 describe('VehicleCard Component (Vitest + RTL)', () => {
-  it('renders vehicle make, model, category, and price', () => {
+  it('RED TEST: renders vehicle details accurately', () => {
     render(
       <AuthProvider>
         <VehicleCard vehicle={sampleVehicle} onPurchase={vi.fn()} />
@@ -36,7 +36,7 @@ describe('VehicleCard Component (Vitest + RTL)', () => {
     expect(screen.getByText('$90,000')).toBeInTheDocument();
   });
 
-  it('disables the Purchase button when stock quantity is zero', () => {
+  it('RED TEST: Purchase button is disabled when quantity is zero', () => {
     render(
       <AuthProvider>
         <VehicleCard vehicle={outOfStockVehicle} onPurchase={vi.fn()} />
@@ -45,5 +45,15 @@ describe('VehicleCard Component (Vitest + RTL)', () => {
 
     const button = screen.getByRole('button', { name: /out of stock/i });
     expect(button).toBeDisabled();
+  });
+
+  it('RED TEST: Out of stock badge is displayed when quantity is zero', () => {
+    render(
+      <AuthProvider>
+        <VehicleCard vehicle={outOfStockVehicle} onPurchase={vi.fn()} />
+      </AuthProvider>
+    );
+
+    expect(screen.getByText(/out of stock/i)).toBeInTheDocument();
   });
 });
