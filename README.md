@@ -7,6 +7,29 @@ A full-stack RESTful Car Dealership Inventory Management application built with 
 
 ---
 
+## Screenshots
+
+### 👤 Buyer Experience
+
+| Screen | Description |
+|:---|:---|
+| ![Login](docs/screenshots/buyer_login.png) | Login / Register modal with form validation |
+| ![Showroom](docs/screenshots/buyer_showroom.png) | Live showroom catalog — stock badges, search & filters |
+| ![Purchase](docs/screenshots/buyer_purchase.png) | Purchase confirmation with stock decrement in real time |
+| ![My Garage](docs/screenshots/buyer_garage.png) | My Garage — purchased car specs & RTO verified legal documents |
+
+---
+
+### 🔐 Admin Experience
+
+| Screen | Description |
+|:---|:---|
+| ![Dashboard](docs/screenshots/admin_dashboard.png) | Admin showroom dashboard with Add / Edit / Delete / Restock controls |
+| ![Add Vehicle](docs/screenshots/admin_add_vehicle.png) | Add new vehicle form (Admin only) |
+| ![Garage Sales](docs/screenshots/admin_garage_sales.png) | Garage Sales — revenue metrics, monthly breakdown & buyer ledger |
+
+---
+
 ## Features
 
 ### 1. Backend RESTful API
