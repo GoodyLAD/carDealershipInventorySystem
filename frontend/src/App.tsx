@@ -8,6 +8,7 @@ import { VehicleModal } from './components/VehicleModal';
 import { RestockModal } from './components/RestockModal';
 import { AuthModal } from './components/AuthModal';
 import { Vehicle, SearchFilters } from './types/vehicle';
+import { buildSearchParams, filterVehiclesLocally } from './utils/filterBuilder';
 import { Sparkles, Car, Plus, ShieldCheck } from 'lucide-react';
 
 const INITIAL_FILTERS: SearchFilters = {
@@ -123,13 +124,8 @@ const MainContent: React.FC = () => {
 
     setLoading(true);
     try {
-      const queryParams = new URLSearchParams();
-      if (filters.query) queryParams.append('query', filters.query);
-      if (filters.category && filters.category !== 'All') queryParams.append('category', filters.category);
-      if (filters.minPrice) queryParams.append('minPrice', filters.minPrice);
-      if (filters.maxPrice) queryParams.append('maxPrice', filters.maxPrice);
-
-      const url = queryParams.toString() ? `/api/vehicles/search?${queryParams}` : '/api/vehicles';
+      const queryString = buildSearchParams(filters);
+      const url = queryString ? `/api/vehicles/search?${queryString}` : '/api/vehicles';
       const res = await fetch(url, { headers: getAuthHeaders() });
 
       if (res.ok) {
@@ -150,22 +146,8 @@ const MainContent: React.FC = () => {
     fetchVehicles();
   }, [fetchVehicles]);
 
-  // Client-side filtering fallback for demo mode
-  const filteredVehicles = vehicles.filter((v) => {
-    const q = filters.query.toLowerCase().trim();
-    const matchesQuery =
-      !q ||
-      v.make.toLowerCase().includes(q) ||
-      v.model.toLowerCase().includes(q) ||
-      v.category.toLowerCase().includes(q) ||
-      (v.description && v.description.toLowerCase().includes(q));
-
-    const matchesCategory = filters.category === 'All' || v.category.toLowerCase() === filters.category.toLowerCase();
-    const matchesMin = !filters.minPrice || v.price >= parseFloat(filters.minPrice);
-    const matchesMax = !filters.maxPrice || v.price <= parseFloat(filters.maxPrice);
-
-    return matchesQuery && matchesCategory && matchesMin && matchesMax;
-  });
+  // Client-side filtering fallback using extracted filter engine
+  const filteredVehicles = filterVehiclesLocally(vehicles, filters);
 
   const categories = Array.from(new Set(vehicles.map((v) => v.category)));
 
