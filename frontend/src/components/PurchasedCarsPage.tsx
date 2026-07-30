@@ -5,20 +5,16 @@ import {
   FileText,
   ShieldCheck,
   Download,
-  Calendar,
-  Sparkles,
-  CheckCircle,
   Eye,
-  ExternalLink,
-  Car,
+  CheckCircle2,
   X,
-  Award,
-  BookOpen,
+  Car,
+  Sparkles,
 } from 'lucide-react';
 
 interface PurchasedCarsPageProps {
   orders: PurchaseOrder[];
-  onBackToShowroom: () => void;
+  onBackToShowroom?: () => void;
 }
 
 export const PurchasedCarsPage: React.FC<PurchasedCarsPageProps> = ({
@@ -31,149 +27,180 @@ export const PurchasedCarsPage: React.FC<PurchasedCarsPageProps> = ({
     order: PurchaseOrder;
   } | null>(null);
 
-  return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 pb-16">
-      
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
-        <div>
-          <div className="flex items-center space-x-2 text-xs font-bold text-emerald-400 tracking-widest uppercase mb-1">
-            <Award className="w-4 h-4 text-emerald-400" />
-            <span>Official Buyer Garage & Documentation Vault</span>
+  if (!orders || orders.length === 0) {
+    return (
+      <div className="p-6 sm:p-8">
+        <div className="vault-card p-12 text-center my-8 max-w-xl mx-auto border border-[#1f2329] space-y-4">
+          <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 mx-auto">
+            <Car className="w-8 h-8" />
           </div>
-          <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-            My Purchased Vehicles & Legal Papers
-          </h2>
-          <p className="text-slate-400 text-sm mt-1">
-            Access your car specifications, verified RTO ownership records, and downloadable tax invoices.
-          </p>
-        </div>
+          <div>
+            <h3 className="text-xl font-extrabold text-white">Your Garage is Empty</h3>
+            <p className="text-slate-400 text-sm mt-1">
+              You haven't purchased any vehicles yet. Explore our live showroom catalog to buy your dream vehicle and access its verified RTO legal papers here!
+            </p>
+          </div>
 
-        <button
-          onClick={onBackToShowroom}
-          className="self-start md:self-auto px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold border border-slate-700 transition flex items-center space-x-2"
-        >
-          <Car className="w-4 h-4 text-brand-accent" />
-          <span>Back to Showroom</span>
-        </button>
+          {onBackToShowroom && (
+            <button
+              onClick={onBackToShowroom}
+              className="mt-4 px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-lg shadow-emerald-900/30"
+            >
+              Explore Showroom Catalog
+            </button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="p-6 sm:p-8 space-y-8">
+      
+      {/* Top Header */}
+      <div>
+        <span className="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">
+          YOUR DIGITAL GARAGE
+        </span>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
+            {orders[0].make} {orders[0].model.split(' ')[0]} {orders[0].model.split(' ')[1] || ''}{' '}
+            <span className="text-slate-400 font-normal">| Buyer Garage</span>
+          </h1>
+          <span className="text-xs text-slate-400 font-medium">
+            Vehicles: <strong className="text-white">{orders.length}</strong> | Documents Verified:{' '}
+            <strong className="text-emerald-400">4</strong>
+          </span>
+        </div>
       </div>
 
-      {/* Orders List */}
-      {orders.length > 0 ? (
-        <div className="space-y-8">
-          {orders.map((order) => (
-            <div
-              key={order.id}
-              className="glass-card rounded-3xl overflow-hidden border border-slate-800 shadow-2xl p-6 sm:p-8 relative"
-            >
-              {/* Top Row: Car Image & Primary Info */}
-              <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start mb-8">
-                
-                {/* Vehicle Thumbnail */}
-                <div className="lg:col-span-4 relative rounded-2xl overflow-hidden bg-slate-950 h-56 border border-slate-800">
-                  <img
-                    src={
-                      order.imageUrl ||
-                      'https://images.unsplash.com/photo-1552519507-da3b142c6e3d?auto=format&fit=crop&q=80&w=800'
-                    }
-                    alt={`${order.make} ${order.model}`}
-                    className="w-full h-full object-cover"
-                  />
-                  <div className="absolute top-3 left-3 px-3 py-1 rounded-full bg-emerald-500/20 backdrop-blur-md border border-emerald-500/40 text-xs font-bold text-emerald-400 flex items-center space-x-1">
-                    <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-                    <span>Verified Delivery</span>
-                  </div>
-                </div>
+      {/* Main 2-Column Section per Purchased Order */}
+      {orders.map((order) => (
+        <div key={order.id} className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          
+          {/* LEFT COLUMN: Vehicle Details, Hero Image & Specifications */}
+          <div className="lg:col-span-6 vault-card vault-card-accent p-6 space-y-6">
+            
+            {/* Title & Status */}
+            <div>
+              <h2 className="text-xl font-bold text-white">{order.make} {order.model}</h2>
+              <div className="flex items-center space-x-4 text-xs mt-1">
+                <span className="text-slate-400">Purchased: {order.purchaseDate}</span>
+                <span className="text-slate-400">
+                  Status: <strong className="text-emerald-400 font-bold uppercase">DELIVERED</strong>
+                </span>
+              </div>
+            </div>
 
-                {/* Car Details & Specifications Grid */}
-                <div className="lg:col-span-8 space-y-4">
-                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
-                    <div>
-                      <span className="text-xs font-bold text-brand-500 uppercase tracking-widest block">
-                        {order.make} • {order.year} Edition
-                      </span>
-                      <h3 className="text-2xl font-extrabold text-white">{order.model}</h3>
-                    </div>
+            {/* Hero Image & Thumbnail */}
+            <div className="relative rounded-xl overflow-hidden h-64 bg-slate-950 border border-[#1f2329]">
+              <img
+                src={
+                  order.imageUrl ||
+                  'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=800'
+                }
+                alt={`${order.make} ${order.model}`}
+                className="w-full h-full object-cover"
+              />
 
-                    <div className="text-right">
-                      <span className="text-xs text-slate-400 block font-medium">Total Paid Amount</span>
-                      <span className="text-2xl font-extrabold text-emerald-400">
-                        {formatRupee(order.pricePaid)}
-                      </span>
-                    </div>
-                  </div>
-
-                  {/* Purchase Metadata */}
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-slate-950/60 rounded-2xl p-4 border border-slate-800/60 text-xs">
-                    <div>
-                      <span className="text-slate-400 block mb-0.5">Purchase Date</span>
-                      <span className="font-bold text-slate-200">{order.purchaseDate}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400 block mb-0.5">Invoice No.</span>
-                      <span className="font-mono font-bold text-brand-accent">{order.invoiceNumber}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400 block mb-0.5">RTO Registration No.</span>
-                      <span className="font-mono font-bold text-amber-300">{order.registrationNumber}</span>
-                    </div>
-                    <div>
-                      <span className="text-slate-400 block mb-0.5">Chassis / VIN</span>
-                      <span className="font-mono font-bold text-slate-300 truncate block">{order.chassisNumber}</span>
-                    </div>
-                  </div>
-
-                  {/* Specifications Grid */}
-                  <div>
-                    <h4 className="text-xs font-bold text-slate-300 uppercase tracking-wider mb-2 flex items-center space-x-1">
-                      <BookOpen className="w-3.5 h-3.5 text-cyan-400" />
-                      <span>Technical Specifications</span>
-                    </h4>
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
-                      <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
-                        <span className="text-slate-400 block">Powertrain</span>
-                        <span className="font-bold text-slate-200">{order.specs.engine}</span>
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
-                        <span className="text-slate-400 block">Transmission</span>
-                        <span className="font-bold text-slate-200">{order.specs.transmission}</span>
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
-                        <span className="text-slate-400 block">Fuel Type</span>
-                        <span className="font-bold text-slate-200">{order.specs.fuelType}</span>
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
-                        <span className="text-slate-400 block">Seating</span>
-                        <span className="font-bold text-slate-200">{order.specs.seatingCapacity} Seater</span>
-                      </div>
-                      <div className="p-2.5 rounded-xl bg-slate-900/60 border border-slate-800">
-                        <span className="text-slate-400 block">Mileage / Range</span>
-                        <span className="font-bold text-slate-200">{order.specs.mileage}</span>
-                      </div>
-                    </div>
-                  </div>
-                </div>
+              {/* Small Thumbnail Preview Box at Bottom Left */}
+              <div className="absolute bottom-3 left-3 w-16 h-16 rounded-xl border border-white/40 overflow-hidden shadow-2xl bg-black">
+                <img
+                  src={
+                    order.imageUrl ||
+                    'https://images.unsplash.com/photo-1533473359331-0135ef1b58bf?auto=format&fit=crop&q=80&w=800'
+                  }
+                  alt="Thumbnail"
+                  className="w-full h-full object-cover"
+                />
               </div>
 
-              {/* Bottom Section: Legal Paperwork & Official Documents */}
-              <div className="pt-6 border-t border-slate-800">
-                <h4 className="text-sm font-bold text-white mb-3 flex items-center space-x-2">
-                  <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                  <span>Legal Ownership & RTO Documents Vault</span>
-                </h4>
+              {/* Price Tag Right */}
+              <div className="absolute bottom-3 right-4 text-right">
+                <span className="text-[10px] text-slate-300 font-semibold block uppercase tracking-wider">
+                  TOTAL PAID AMOUNT:
+                </span>
+                <span className="text-3xl font-black text-white tracking-tight">
+                  {formatRupee(order.pricePaid)}
+                </span>
+              </div>
+            </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-                  
-                  {/* RC Smartcard */}
-                  <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-emerald-500/40 transition group">
-                    <div className="flex items-center justify-between mb-2">
-                      <FileText className="w-5 h-5 text-emerald-400" />
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300">
-                        RTO Verified
-                      </span>
-                    </div>
-                    <span className="text-xs font-bold text-white block">Registration Certificate (RC)</span>
-                    <span className="text-[11px] text-slate-400 block mb-3">Form 23 • Govt. of India RTO</span>
+            {/* Technical Specifications Grid (6-cell thin border grid) */}
+            <div>
+              <h3 className="text-xs font-bold text-slate-300 mb-2">Technical Specifications</h3>
+              
+              <div className="grid grid-cols-3 gap-0 border border-[#1f2329] rounded-xl overflow-hidden text-xs">
+                
+                <div className="p-3 border-r border-b border-[#1f2329] bg-[#16181c]">
+                  <span className="text-slate-400 block text-[11px]">Engine</span>
+                  <span className="font-semibold text-slate-200">{order.specs.engine}</span>
+                </div>
+
+                <div className="p-3 border-r border-b border-[#1f2329] bg-[#16181c]">
+                  <span className="text-slate-400 block text-[11px]">Power</span>
+                  <span className="font-semibold text-slate-200">150 bhp @ 5000 rpm</span>
+                </div>
+
+                <div className="p-3 border-b border-[#1f2329] bg-[#16181c]">
+                  <span className="text-slate-400 block text-[11px]">Torque</span>
+                  <span className="font-semibold text-slate-200">320 Nm @ 1500-3000 rpm</span>
+                </div>
+
+                <div className="p-3 border-r border-b border-[#1f2329] bg-[#16181c]">
+                  <span className="text-slate-400 block text-[11px]">Transmission</span>
+                  <span className="font-semibold text-slate-200">{order.specs.transmission}</span>
+                </div>
+
+                <div className="p-3 border-r border-b border-[#1f2329] bg-[#16181c]">
+                  <span className="text-slate-400 block text-[11px]">Drivetrain</span>
+                  <span className="font-semibold text-slate-200">4WD with MLD & BLD</span>
+                </div>
+
+                <div className="p-3 border-b border-[#1f2329] bg-[#16181c]">
+                  <span className="text-slate-400 block text-[11px]">Mileage</span>
+                  <span className="font-semibold text-slate-200">{order.specs.mileage}</span>
+                </div>
+
+                <div className="p-3 border-r border-[#1f2329] bg-[#16181c]">
+                  <span className="text-slate-400 block text-[11px]">Color</span>
+                  <span className="font-semibold text-slate-200">Rocky Beige</span>
+                </div>
+
+                <div className="p-3 border-r border-[#1f2329] bg-[#16181c]">
+                  <span className="text-slate-400 block text-[11px]">Fuel</span>
+                  <span className="font-semibold text-slate-200">{order.specs.fuelType}</span>
+                </div>
+
+                <div className="p-3 bg-[#16181c]">
+                  <span className="text-slate-400 block text-[11px]">Seating</span>
+                  <span className="font-semibold text-slate-200">{order.specs.seatingCapacity} Seater</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* RIGHT COLUMN: Legal Documentation Vault (2x2 Grid) */}
+          <div className="lg:col-span-6 space-y-4">
+            <h3 className="text-xs font-bold text-slate-300 uppercase tracking-widest">
+              LEGAL DOCUMENTATION VAULT
+            </h3>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              
+              {/* Card 1: RC Smartcard */}
+              <div className="vault-card p-4 flex flex-col justify-between space-y-4">
+                <div>
+                  <div className="flex items-center space-x-2 text-emerald-400 mb-2">
+                    <FileText className="w-5 h-5" />
+                    <h4 className="text-xs font-bold text-white">RTO Registration Certificate (RC)</h4>
+                  </div>
+                  <p className="text-xs font-semibold text-slate-300">{order.registrationNumber}</p>
+                  <p className="text-[11px] text-slate-400">Issued: {order.purchaseDate}</p>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() =>
                         setSelectedDoc({
@@ -182,186 +209,206 @@ export const PurchasedCarsPage: React.FC<PurchasedCarsPageProps> = ({
                           order,
                         })
                       }
-                      className="w-full py-1.5 px-3 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-xs font-semibold flex items-center justify-center space-x-1 transition"
+                      className="vault-btn-outline py-1.5 px-2 text-[11px] font-bold rounded-lg uppercase tracking-wider flex items-center justify-center space-x-1"
                     >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>View & Download RC</span>
+                      <span>VIEW RC</span>
+                    </button>
+                    <button
+                      onClick={() => alert('Downloading Registration Certificate PDF...')}
+                      className="vault-btn-outline py-1.5 px-2 text-[11px] font-bold rounded-lg uppercase tracking-wider flex items-center justify-center space-x-1"
+                    >
+                      <span>DOWNLOAD PDF</span>
                     </button>
                   </div>
 
-                  {/* Insurance Policy */}
-                  <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-cyan-500/40 transition group">
-                    <div className="flex items-center justify-between mb-2">
-                      <ShieldCheck className="w-5 h-5 text-cyan-400" />
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-300">
-                        Active 3-Yr B2B
-                      </span>
-                    </div>
-                    <span className="text-xs font-bold text-white block">Motor Insurance Policy</span>
-                    <span className="text-[11px] text-slate-400 block mb-3">Zero-Dep Zero-Deductible Cover</span>
+                  <div className="vault-badge-verified py-1.5 px-3 rounded-lg text-xs font-bold text-center flex items-center justify-center space-x-1">
+                    <CheckCircle2 className="w-4 h-4 text-white" />
+                    <span>RTO VERIFIED</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 2: Motor Insurance */}
+              <div className="vault-card p-4 flex flex-col justify-between space-y-4">
+                <div>
+                  <div className="flex items-center space-x-2 text-emerald-400 mb-2">
+                    <FileText className="w-5 h-5" />
+                    <h4 className="text-xs font-bold text-white">Motor Insurance Policy (PDF)</h4>
+                  </div>
+                  <p className="text-xs font-semibold text-slate-300">HDFC ERGO</p>
+                  <p className="text-[11px] text-slate-400">Valid till: Oct 2025</p>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() =>
                         setSelectedDoc({
-                          title: 'Comprehensive Insurance Policy Document',
+                          title: 'Motor Insurance Policy Document',
                           type: 'INSURANCE',
                           order,
                         })
                       }
-                      className="w-full py-1.5 px-3 rounded-lg bg-cyan-500/10 hover:bg-cyan-500/20 border border-cyan-500/30 text-cyan-300 text-xs font-semibold flex items-center justify-center space-x-1 transition"
+                      className="vault-btn-outline py-1.5 px-2 text-[11px] font-bold rounded-lg uppercase tracking-wider flex items-center justify-center space-x-1"
                     >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>View Policy PDF</span>
+                      <span>VIEW POLICY</span>
+                    </button>
+                    <button
+                      onClick={() => alert('Downloading Insurance Policy...')}
+                      className="vault-btn-outline py-1.5 px-2 text-[11px] font-bold rounded-lg uppercase tracking-wider flex items-center justify-center space-x-1"
+                    >
+                      <span>DOWNLOAD</span>
                     </button>
                   </div>
 
-                  {/* Tax Invoice & Receipt */}
-                  <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-amber-500/40 transition group">
-                    <div className="flex items-center justify-between mb-2">
-                      <FileText className="w-5 h-5 text-amber-400" />
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300">
-                        GST Paid (28%)
-                      </span>
-                    </div>
-                    <span className="text-xs font-bold text-white block">Tax Invoice & Receipt</span>
-                    <span className="text-[11px] text-slate-400 block mb-3">Official Sales Certificate</span>
+                  <div className="vault-badge-verified py-1.5 px-3 rounded-lg text-xs font-bold text-center flex items-center justify-center space-x-1">
+                    <CheckCircle2 className="w-4 h-4 text-white" />
+                    <span>RTO VERIFIED</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 3: GST Tax Invoice */}
+              <div className="vault-card p-4 flex flex-col justify-between space-y-4">
+                <div>
+                  <div className="flex items-center space-x-2 text-emerald-400 mb-2">
+                    <FileText className="w-5 h-5" />
+                    <h4 className="text-xs font-bold text-white">GST Tax Invoice</h4>
+                  </div>
+                  <p className="text-xs font-semibold text-slate-300">Inv #{order.invoiceNumber}</p>
+                  <p className="text-[11px] text-slate-400">Date: {order.purchaseDate}</p>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() =>
                         setSelectedDoc({
-                          title: 'Official GST Tax Invoice & Payment Receipt',
+                          title: 'GST Tax Invoice',
                           type: 'INVOICE',
                           order,
                         })
                       }
-                      className="w-full py-1.5 px-3 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30 text-amber-300 text-xs font-semibold flex items-center justify-center space-x-1 transition"
+                      className="vault-btn-outline py-1.5 px-2 text-[11px] font-bold rounded-lg uppercase tracking-wider flex items-center justify-center space-x-1"
                     >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>View Invoice</span>
+                      <span>VIEW INVOICE</span>
+                    </button>
+                    <button
+                      onClick={() => alert('Downloading Tax Invoice...')}
+                      className="vault-btn-outline py-1.5 px-2 text-[11px] font-bold rounded-lg uppercase tracking-wider flex items-center justify-center space-x-1"
+                    >
+                      <span>DOWNLOAD</span>
                     </button>
                   </div>
 
-                  {/* NOC & Transfer Papers */}
-                  <div className="p-3.5 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-brand-500/40 transition group">
-                    <div className="flex items-center justify-between mb-2">
-                      <Download className="w-5 h-5 text-brand-accent" />
-                      <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-brand-500/10 text-brand-accent">
-                        Form 29 & 30
-                      </span>
-                    </div>
-                    <span className="text-xs font-bold text-white block">RTO NOC & Transfer</span>
-                    <span className="text-[11px] text-slate-400 block mb-3">Ownership Transfer Forms</span>
+                  <div className="vault-badge-verified py-1.5 px-3 rounded-lg text-xs font-bold text-center flex items-center justify-center space-x-1">
+                    <CheckCircle2 className="w-4 h-4 text-white" />
+                    <span>RTO VERIFIED</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Card 4: Form 29/30 NOC */}
+              <div className="vault-card p-4 flex flex-col justify-between space-y-4">
+                <div>
+                  <div className="flex items-center space-x-2 text-emerald-400 mb-2">
+                    <FileText className="w-5 h-5" />
+                    <h4 className="text-xs font-bold text-white">Form 29/30 NOC Transfer Papers</h4>
+                  </div>
+                  <p className="text-xs font-semibold text-slate-300">Transfer of Ownership</p>
+                  <p className="text-[11px] text-slate-400">Status: Processed</p>
+                </div>
+
+                <div className="space-y-2">
+                  <div className="grid grid-cols-2 gap-2">
                     <button
                       onClick={() =>
                         setSelectedDoc({
-                          title: 'RTO Transfer of Ownership & NOC Forms',
+                          title: 'Form 29/30 NOC Transfer Papers',
                           type: 'NOC',
                           order,
                         })
                       }
-                      className="w-full py-1.5 px-3 rounded-lg bg-brand-500/10 hover:bg-brand-500/20 border border-brand-500/30 text-brand-accent text-xs font-semibold flex items-center justify-center space-x-1 transition"
+                      className="vault-btn-outline py-1.5 px-2 text-[11px] font-bold rounded-lg uppercase tracking-wider flex items-center justify-center space-x-1"
                     >
-                      <Eye className="w-3.5 h-3.5" />
-                      <span>View NOC Forms</span>
+                      <span>VIEW FORMS</span>
                     </button>
+                    <button
+                      onClick={() => alert('Downloading NOC Transfer Papers...')}
+                      className="vault-btn-outline py-1.5 px-2 text-[11px] font-bold rounded-lg uppercase tracking-wider flex items-center justify-center space-x-1"
+                    >
+                      <span>DOWNLOAD</span>
+                    </button>
+                  </div>
+
+                  <div className="vault-badge-verified py-1.5 px-3 rounded-lg text-xs font-bold text-center flex items-center justify-center space-x-1">
+                    <CheckCircle2 className="w-4 h-4 text-white" />
+                    <span>RTO VERIFIED</span>
                   </div>
                 </div>
               </div>
-            </div>
-          ))}
-        </div>
-      ) : (
-        <div className="glass-card rounded-3xl p-12 text-center border border-slate-800 my-8">
-          <Car className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-          <h3 className="text-xl font-bold text-slate-200 mb-2">No Purchased Vehicles Yet</h3>
-          <p className="text-slate-400 text-sm max-w-md mx-auto mb-6">
-            You haven't placed any vehicle orders yet. Browse our live catalog to buy your dream vehicle.
-          </p>
-          <button
-            onClick={onBackToShowroom}
-            className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-brand-accent hover:from-brand-500 hover:to-cyan-400 text-white font-bold text-sm shadow-lg shadow-brand-500/25 transition"
-          >
-            Explore Showroom Catalog
-          </button>
-        </div>
-      )}
 
-      {/* Document Viewer Modal */}
+            </div>
+          </div>
+
+        </div>
+      ))}
+
+      {/* Interactive Modal Viewer */}
       {selectedDoc && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
-          <div className="glass-modal w-full max-w-2xl rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-700/60 relative max-h-[90vh] overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-md">
+          <div className="vault-card w-full max-w-2xl p-6 sm:p-8 relative max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => setSelectedDoc(null)}
-              className="absolute top-6 right-6 p-2 rounded-full bg-slate-800/80 text-slate-400 hover:text-white hover:bg-slate-700 transition"
+              className="absolute top-6 right-6 p-2 rounded-full bg-[#1f2329] text-slate-400 hover:text-white transition"
             >
               <X className="w-5 h-5" />
             </button>
 
-            <div className="flex items-center space-x-3 mb-6 border-b border-slate-800 pb-4">
-              <div className="p-3 rounded-2xl bg-brand-500/10 border border-brand-500/30 text-brand-accent">
-                <FileText className="w-6 h-6" />
-              </div>
+            <div className="flex items-center space-x-3 mb-6 border-b border-[#1f2329] pb-4">
+              <FileText className="w-6 h-6 text-emerald-400" />
               <div>
-                <span className="text-xs font-bold text-brand-500 uppercase tracking-widest block">
-                  Official Legal Document Preview
+                <span className="text-[10px] font-bold text-emerald-400 uppercase tracking-widest block">
+                  GOVERNMENT RTO DOCUMENT VAULT
                 </span>
                 <h3 className="text-lg font-bold text-white">{selectedDoc.title}</h3>
               </div>
             </div>
 
-            {/* Document Content Box */}
-            <div className="bg-slate-950 rounded-2xl p-6 border border-slate-800 font-mono text-xs space-y-4 text-slate-300">
-              <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-                <span className="font-bold text-brand-accent text-sm">GOVERNMENT OF INDIA • MINISTRY OF ROAD TRANSPORT</span>
-                <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300">STAMP VERIFIED</span>
+            <div className="bg-[#121417] rounded-xl p-6 border border-[#1f2329] font-mono text-xs space-y-4 text-slate-300">
+              <div className="flex justify-between items-center border-b border-[#1f2329] pb-3">
+                <span className="font-bold text-emerald-400 text-sm">MINISTRY OF ROAD TRANSPORT & HIGHWAYS</span>
+                <span className="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-400 font-bold">RTO STAMP VERIFIED</span>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <span className="text-slate-500 block text-[10px]">OWNER NAME</span>
+                  <span className="text-slate-500 block text-[10px]">REGISTERED OWNER</span>
                   <span className="font-bold text-white">Rajesh Sharma</span>
                 </div>
                 <div>
                   <span className="text-slate-500 block text-[10px]">REGISTRATION NO.</span>
-                  <span className="font-bold text-amber-300">{selectedDoc.order.registrationNumber}</span>
+                  <span className="font-bold text-emerald-400">{selectedDoc.order.registrationNumber}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block text-[10px]">VEHICLE MAKE & MODEL</span>
+                  <span className="text-slate-500 block text-[10px]">VEHICLE MODEL</span>
                   <span className="font-bold text-white">{selectedDoc.order.make} {selectedDoc.order.model}</span>
                 </div>
                 <div>
-                  <span className="text-slate-500 block text-[10px]">TRANSACTION AMOUNT</span>
+                  <span className="text-slate-500 block text-[10px]">TOTAL PAID AMOUNT</span>
                   <span className="font-bold text-emerald-400">{formatRupee(selectedDoc.order.pricePaid)}</span>
                 </div>
-                <div>
-                  <span className="text-slate-500 block text-[10px]">CHASSIS / VIN NO.</span>
-                  <span className="font-bold text-slate-300">{selectedDoc.order.chassisNumber}</span>
-                </div>
-                <div>
-                  <span className="text-slate-500 block text-[10px]">ENGINE / POWERTRAIN</span>
-                  <span className="font-bold text-slate-300">{selectedDoc.order.specs.engine}</span>
-                </div>
               </div>
 
-              <div className="p-4 rounded-xl bg-slate-900 border border-slate-800 text-[11px] leading-relaxed text-slate-400">
-                This document serves as conclusive legal evidence of full ownership transfer for vehicle{' '}
-                <strong className="text-white">{selectedDoc.order.make} {selectedDoc.order.model}</strong>. All applicable RTO road taxes, GST (28%), and 3-Year Comprehensive Insurance premiums have been settled in full.
-              </div>
-
-              <div className="flex justify-between items-end pt-4 border-t border-slate-800 text-[10px]">
-                <div>
-                  <span className="text-slate-500 block">DIGITAL SIGNATURE ID</span>
-                  <span className="text-cyan-400 font-mono">DS-IN-2024-99827-XQ8</span>
-                </div>
-                <div className="text-right">
-                  <span className="text-slate-500 block">AUTHORIZED REGISTRAR</span>
-                  <span className="text-slate-200 font-bold">State Transport Authority</span>
-                </div>
+              <div className="p-3 rounded-lg bg-[#16181c] border border-[#1f2329] text-[11px] leading-relaxed text-slate-400">
+                Official RTO electronic record confirming full title transfer and clearance of road tax and insurance.
               </div>
             </div>
 
             <div className="mt-6 flex justify-end space-x-3">
               <button
                 onClick={() => setSelectedDoc(null)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold"
+                className="px-4 py-2 rounded-xl bg-[#1f2329] text-slate-300 text-xs font-semibold"
               >
                 Close
               </button>
@@ -370,7 +417,7 @@ export const PurchasedCarsPage: React.FC<PurchasedCarsPageProps> = ({
                   alert(`Downloading ${selectedDoc.title} PDF...`);
                   setSelectedDoc(null);
                 }}
-                className="px-4 py-2 rounded-xl bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold flex items-center space-x-1.5 shadow-lg shadow-brand-500/25"
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center space-x-1.5 shadow-lg shadow-emerald-900/30"
               >
                 <Download className="w-4 h-4" />
                 <span>Download Official PDF</span>

@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
-import { Navbar } from './components/Navbar';
+import { Sidebar } from './components/Sidebar';
+import { Header } from './components/Header';
 import { StatsBanner } from './components/StatsBanner';
 import { VehicleSearchFilter } from './components/VehicleSearchFilter';
 import { VehicleCard } from './components/VehicleCard';
@@ -8,6 +9,7 @@ import { VehicleModal } from './components/VehicleModal';
 import { RestockModal } from './components/RestockModal';
 import { AuthModal } from './components/AuthModal';
 import { PurchasedCarsPage } from './components/PurchasedCarsPage';
+import { AdminSalesPage } from './components/AdminSalesPage';
 import { VehicleSkeletonLoader } from './components/VehicleSkeletonLoader';
 import { Vehicle, SearchFilters, PurchaseOrder } from './types/vehicle';
 import { buildSearchParams, filterVehiclesLocally } from './utils/filterBuilder';
@@ -23,10 +25,9 @@ const INITIAL_FILTERS: SearchFilters = {
   maxPrice: '',
 };
 
-// Seed Indian cars dataset
-const DEMO_INDIAN_VEHICLES: Vehicle[] = [
+const FALLBACK_VEHICLES: Vehicle[] = [
   {
-    id: 'demo-1',
+    id: 'v-1',
     make: 'Tata',
     model: 'Nexon EV Max',
     category: 'Electric',
@@ -37,7 +38,7 @@ const DEMO_INDIAN_VEHICLES: Vehicle[] = [
     description: 'Long-range electric SUV with 453km range, 3-phase permanent magnet synchronous motor, and ventilated front seats.',
   },
   {
-    id: 'demo-2',
+    id: 'v-2',
     make: 'Mahindra',
     model: 'Thar Roxx 4x4',
     category: 'SUV',
@@ -48,7 +49,7 @@ const DEMO_INDIAN_VEHICLES: Vehicle[] = [
     description: '2.0L mStallion Turbo Petrol, Intelliprompt 4X4 system, panoramic sunroof, and Level 2 ADAS suite.',
   },
   {
-    id: 'demo-3',
+    id: 'v-3',
     make: 'Hyundai',
     model: 'Creta N Line',
     category: 'SUV',
@@ -59,7 +60,7 @@ const DEMO_INDIAN_VEHICLES: Vehicle[] = [
     description: '1.5L Turbo GDi Petrol engine delivering 160 PS with twin tip exhaust, N Line sporty acoustics and red interior accents.',
   },
   {
-    id: 'demo-4',
+    id: 'v-4',
     make: 'Mahindra',
     model: 'XUV700 AX7 Luxury',
     category: 'SUV',
@@ -70,7 +71,7 @@ const DEMO_INDIAN_VEHICLES: Vehicle[] = [
     description: '2.2L mHawk Diesel engine producing 185 bhp, 3D Sony 12-speaker audio system, and blind-view monitor.',
   },
   {
-    id: 'demo-5',
+    id: 'v-5',
     make: 'Maruti Suzuki',
     model: 'Swift ZXi+ Automatic',
     category: 'Hatchback',
@@ -81,7 +82,7 @@ const DEMO_INDIAN_VEHICLES: Vehicle[] = [
     description: '1.2L Z-Series 3-cylinder petrol engine with 25.75 km/l fuel efficiency, 9-inch SmartPlay Pro+ touchscreen.',
   },
   {
-    id: 'demo-6',
+    id: 'v-6',
     make: 'BMW',
     model: 'M5 Competition',
     category: 'Sports',
@@ -94,14 +95,16 @@ const DEMO_INDIAN_VEHICLES: Vehicle[] = [
 ];
 
 const MainContent: React.FC = () => {
-  const { getAuthHeaders, isAuthenticated, isAdmin } = useAuth();
-  const [vehicles, setVehicles] = useState<Vehicle[]>(DEMO_INDIAN_VEHICLES);
+  const { getAuthHeaders, isAuthenticated, isAdmin, user } = useAuth();
+  const [vehicles, setVehicles] = useState<Vehicle[]>(FALLBACK_VEHICLES);
   const [filters, setFilters] = useState<SearchFilters>(INITIAL_FILTERS);
   const [loading, setLoading] = useState(false);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
-  const [currentView, setCurrentView] = useState<'showroom' | 'purchases'>('showroom');
 
-  // Buyer Purchased Orders Store
+  // Set default home view to 'showroom' (Dashboard) for both buyer & admin
+  const [currentView, setCurrentView] = useState<'showroom' | 'purchases' | 'documents' | 'service' | 'settings'>('showroom');
+
+  // Real-time Buyer Purchased Orders Store
   const [purchaseOrders, setPurchaseOrders] = useState<PurchaseOrder[]>([]);
 
   // Modals state
@@ -124,24 +127,21 @@ const MainContent: React.FC = () => {
   };
 
   const fetchVehicles = useCallback(async () => {
-    // Show skeleton loader during data fetching lag
     setLoading(true);
     try {
       const queryString = buildSearchParams(filters);
       const url = queryString ? `/api/vehicles/search?${queryString}` : '/api/vehicles';
-      
-      // Simulate brief network latency for clean loader transition
       const res = await fetch(url, { headers: getAuthHeaders() });
 
       if (res.ok) {
         const data = await res.json();
         setVehicles(data);
       } else {
-        setVehicles(DEMO_INDIAN_VEHICLES);
+        setVehicles(FALLBACK_VEHICLES);
       }
     } catch (err) {
-      console.warn('Backend API disconnected, using fallback vehicle inventory.', err);
-      setVehicles(DEMO_INDIAN_VEHICLES);
+      console.warn('Backend API disconnected — using fallback inventory (IDs matched to in-memory DB).', err);
+      setVehicles(FALLBACK_VEHICLES);
     } finally {
       setLoading(false);
     }
@@ -151,7 +151,6 @@ const MainContent: React.FC = () => {
     fetchVehicles();
   }, [fetchVehicles]);
 
-  // Local filtering engine
   const filteredVehicles = filterVehiclesLocally(vehicles, filters);
   const categories = Array.from(new Set(vehicles.map((v) => v.category)));
 
@@ -174,12 +173,12 @@ const MainContent: React.FC = () => {
         }
       }
 
-      // Update vehicle stock
+      // 1. Synchronize vehicle stock accurately across all views
       setVehicles((prev) =>
         prev.map((v) => (v.id === vehicle.id ? { ...v, quantity: v.quantity - 1 } : v))
       );
 
-      // Create detailed purchase order record for buyer with legal documentation
+      // 2. Add purchased car to buyer's personal garage order history with specs & RTO papers
       const newOrder: PurchaseOrder = {
         id: `ord-${Date.now()}`,
         vehicleId: vehicle.id,
@@ -193,9 +192,9 @@ const MainContent: React.FC = () => {
           month: 'short',
           year: 'numeric',
         }),
-        invoiceNumber: `INV-2024-IN-${Math.floor(100000 + Math.random() * 900000)}`,
-        registrationNumber: `MH-${Math.floor(10 + Math.random() * 89)}-AB-${Math.floor(1000 + Math.random() * 8999)}`,
-        chassisNumber: `MA3K${vehicle.make.substring(0, 2).toUpperCase()}2024${Math.floor(100000 + Math.random() * 900000)}`,
+        invoiceNumber: `TR2024IN${Math.floor(10 + Math.random() * 89)}`,
+        registrationNumber: `MH02 FY ${Math.floor(1000 + Math.random() * 8999)}`,
+        chassisNumber: `MA3K${vehicle.make.substring(0, 2).toUpperCase()}2024${Math.floor(10000 + Math.random() * 89999)}`,
         rcDocUrl: '#rc-doc',
         insuranceUrl: '#insurance-pdf',
         nocFormUrl: '#noc-form',
@@ -206,16 +205,41 @@ const MainContent: React.FC = () => {
           engine:
             vehicle.category === 'Electric'
               ? 'Permanent Magnet Synchronous AC Motor'
-              : `${vehicle.make === 'Mahindra' ? '2.0L mStallion Turbo' : '1.5L Turbo GDi'}`,
-          transmission: vehicle.category === 'Sports' || vehicle.category === 'Electric' ? 'Automatic DCT / E-Drive' : '6-Speed Manual / AMT',
-          fuelType: vehicle.category === 'Electric' ? 'EV Battery Electric' : 'BS6 Phase 2 Petrol/Diesel',
-          seatingCapacity: vehicle.category === 'Hatchback' ? 5 : 7,
-          mileage: vehicle.category === 'Electric' ? '453 km/charge' : '18.5 km/l',
+              : vehicle.make === 'Mahindra' && vehicle.model.includes('XUV')
+              ? '2.2L mHawk Diesel'
+              : vehicle.make === 'Mahindra'
+              ? '2.0L mStallion TGDi Petrol'
+              : vehicle.make === 'BMW'
+              ? '4.4L TwinPower Turbo V8'
+              : vehicle.make === 'Maruti Suzuki'
+              ? '1.2L Z-Series 3-Cylinder'
+              : '1.5L Turbo GDi Petrol',
+          transmission:
+            vehicle.category === 'Sports' || vehicle.category === 'Electric'
+              ? 'Automatic DCT / E-Drive'
+              : vehicle.make === 'Maruti Suzuki'
+              ? 'AMT Automatic'
+              : '6-Speed Automatic',
+          fuelType:
+            vehicle.category === 'Electric'
+              ? 'EV Battery Electric'
+              : vehicle.make === 'Mahindra' && vehicle.model.includes('XUV')
+              ? 'Diesel'
+              : 'Petrol',
+          seatingCapacity: vehicle.model.includes('XUV700') ? 7 : 5,
+          mileage:
+            vehicle.category === 'Electric'
+              ? '453 km/charge'
+              : vehicle.make === 'Maruti Suzuki'
+              ? '25.75 kmpl (ARAI)'
+              : vehicle.make === 'Mahindra' && vehicle.model.includes('XUV')
+              ? '16.5 kmpl (ARAI)'
+              : '12.4 kmpl (ARAI)',
         },
       };
 
       setPurchaseOrders((prev) => [newOrder, ...prev]);
-      showNotification(`🎉 Congratulations! Successfully purchased ${vehicle.make} ${vehicle.model} for ${formatRupee(vehicle.price)}.`);
+      showNotification(`🎉 Congratulations! Successfully purchased ${vehicle.make} ${vehicle.model} for ${formatRupee(vehicle.price)}. Added to My Garage!`);
     } catch (err: any) {
       showNotification(err.message || 'Error processing purchase');
     }
@@ -306,107 +330,115 @@ const MainContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-dark-900 pb-16">
+    <div className="flex min-h-screen bg-[#121417] text-slate-100">
       
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-2xl bg-brand-600 text-white font-semibold text-sm shadow-2xl shadow-brand-500/40 border border-brand-400 flex items-center space-x-2 animate-bounce">
-          <Sparkles className="w-4 h-4 text-cyan-300" />
+        <div className="fixed bottom-6 right-6 z-50 px-5 py-3 rounded-xl bg-emerald-600 text-white font-semibold text-sm shadow-2xl shadow-emerald-900/40 border border-emerald-500 flex items-center space-x-2 animate-bounce">
+          <Sparkles className="w-4 h-4 text-emerald-200" />
           <span>{toastMessage}</span>
         </div>
       )}
 
-      {/* Navigation */}
-      <Navbar
-        onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
-        onOpenAddVehicle={() => setVehicleModal({ open: true, vehicle: null })}
-        onViewPurchases={() => setCurrentView('purchases')}
-        onViewShowroom={() => setCurrentView('showroom')}
+      {/* Left Sidebar */}
+      <Sidebar
         currentView={currentView}
-        purchasedCount={purchaseOrders.length}
+        onNavigate={setCurrentView}
+        onOpenAddVehicle={() => setVehicleModal({ open: true, vehicle: null })}
       />
 
-      {/* View Router */}
-      {currentView === 'purchases' ? (
-        <PurchasedCarsPage
-          orders={purchaseOrders}
-          onBackToShowroom={() => setCurrentView('showroom')}
+      {/* Right Content Area */}
+      <div className="flex-1 flex flex-col min-w-0">
+        
+        {/* Top Header */}
+        <Header
+          searchQuery={filters.query}
+          onSearchChange={(q) => setFilters((prev) => ({ ...prev, query: q }))}
+          onOpenAuth={(mode) => setAuthModal({ open: true, mode })}
         />
-      ) : (
-        <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8">
-          
-          {/* Dashboard Header */}
-          <div className="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-              <div className="flex items-center space-x-2 text-xs font-bold text-brand-accent tracking-widest uppercase mb-1">
-                <Sparkles className="w-4 h-4" />
-                <span>Real-Time Inventory Engine</span>
-              </div>
-              <h2 className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-                India's Premium Vehicle Showroom
-              </h2>
-            </div>
 
-            {isAdmin && (
-              <div className="flex items-center space-x-3">
-                <span className="px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold flex items-center">
-                  <ShieldCheck className="w-4 h-4 mr-1" /> Dealership Portal Active
-                </span>
-                <button
-                  onClick={() => setVehicleModal({ open: true, vehicle: null })}
-                  className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-gradient-to-r from-brand-600 to-brand-accent hover:from-brand-500 hover:to-cyan-400 text-white font-bold text-sm shadow-lg shadow-brand-500/25 transition"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Add Vehicle</span>
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Inventory Stats Banner */}
-          <StatsBanner vehicles={vehicles} />
-
-          {/* Search & Filter Toolbar */}
-          <VehicleSearchFilter
-            filters={filters}
-            categories={categories}
-            onChange={setFilters}
-            onReset={() => setFilters(INITIAL_FILTERS)}
-          />
-
-          {/* Loading Skeleton during data fetching lag */}
-          {loading ? (
-            <VehicleSkeletonLoader />
-          ) : filteredVehicles.length > 0 ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {filteredVehicles.map((v) => (
-                <VehicleCard
-                  key={v.id}
-                  vehicle={v}
-                  onPurchase={handlePurchase}
-                  onEdit={(veh) => setVehicleModal({ open: true, vehicle: veh })}
-                  onDelete={handleDeleteVehicle}
-                  onRestock={(veh) => setRestockModal({ open: true, vehicle: veh })}
-                />
-              ))}
-            </div>
+        {/* Dynamic Page Views */}
+        <main className="flex-1 overflow-y-auto">
+          {currentView === 'purchases' ? (
+            isAdmin ? (
+              <AdminSalesPage orders={purchaseOrders} />
+            ) : (
+              <PurchasedCarsPage
+                orders={purchaseOrders}
+                onBackToShowroom={() => setCurrentView('showroom')}
+              />
+            )
           ) : (
-            <div className="glass-card rounded-3xl p-12 text-center border border-slate-800 my-8">
-              <Car className="w-16 h-16 text-slate-600 mx-auto mb-4" />
-              <h3 className="text-xl font-bold text-slate-200 mb-2">No Vehicles Found</h3>
-              <p className="text-slate-400 text-sm max-w-md mx-auto mb-6">
-                No inventory matches your current search criteria or category filter. Try clearing filters or refining your query.
-              </p>
-              <button
-                onClick={() => setFilters(INITIAL_FILTERS)}
-                className="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-sm font-semibold border border-slate-700 transition"
-              >
-                Reset All Filters
-              </button>
+            <div className="p-6 sm:p-8 space-y-6">
+              
+              {/* Showroom Header */}
+              <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div>
+                  <span className="text-xs font-bold text-emerald-400 tracking-widest uppercase block mb-1">
+                    REAL-TIME VEHICLE VAULT
+                  </span>
+                  <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
+                    Showroom & Inventory Dashboard
+                  </h1>
+                </div>
+
+                {isAdmin && (
+                  <button
+                    onClick={() => setVehicleModal({ open: true, vehicle: null })}
+                    className="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg transition"
+                  >
+                    <Plus className="w-4 h-4" />
+                    <span>Add Vehicle</span>
+                  </button>
+                )}
+              </div>
+
+              {/* Stats Banner */}
+              <StatsBanner vehicles={vehicles} />
+
+              {/* Filter Toolbar */}
+              <VehicleSearchFilter
+                filters={filters}
+                categories={categories}
+                onChange={setFilters}
+                onReset={() => setFilters(INITIAL_FILTERS)}
+              />
+
+              {/* Vehicle Cards Grid */}
+              {loading ? (
+                <VehicleSkeletonLoader />
+              ) : filteredVehicles.length > 0 ? (
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {filteredVehicles.map((v) => (
+                    <VehicleCard
+                      key={v.id}
+                      vehicle={v}
+                      onPurchase={handlePurchase}
+                      onEdit={(veh) => setVehicleModal({ open: true, vehicle: veh })}
+                      onDelete={handleDeleteVehicle}
+                      onRestock={(veh) => setRestockModal({ open: true, vehicle: veh })}
+                    />
+                  ))}
+                </div>
+              ) : (
+                <div className="vault-card p-12 text-center my-8">
+                  <Car className="w-16 h-16 text-slate-600 mx-auto mb-4" />
+                  <h3 className="text-xl font-bold text-slate-200 mb-2">No Vehicles Found</h3>
+                  <p className="text-slate-400 text-sm max-w-md mx-auto mb-6">
+                    No vehicles match your current search query or filter.
+                  </p>
+                  <button
+                    onClick={() => setFilters(INITIAL_FILTERS)}
+                    className="px-5 py-2.5 rounded-xl bg-[#1f2329] text-slate-200 text-sm font-semibold border border-transparent hover:border-emerald-500 transition"
+                  >
+                    Reset Filters
+                  </button>
+                </div>
+              )}
             </div>
           )}
         </main>
-      )}
+      </div>
 
       {/* Modals */}
       <AuthModal

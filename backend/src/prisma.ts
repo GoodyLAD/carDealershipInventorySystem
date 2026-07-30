@@ -247,18 +247,30 @@ function wrapModelWithFallback(modelName: 'user' | 'vehicle') {
           try {
             return await origMethod.apply(target, args);
           } catch (err: any) {
-            // Check for Prisma connection initialization failure or unreachable DB
-            if (
+            // Check for any Prisma connection / network failure and fall back to in-memory DB:
+            //  P1001 - Can't reach database server
+            //  P1017 - Server has closed the connection (Supabase pooler idle timeout)
+            //  P1002 - Database server reached but connection timed out
+            //  PrismaClientInitializationError - failed on startup
+            const isConnectionError =
               err.name === 'PrismaClientInitializationError' ||
               err.code === 'P1001' ||
-              err.message?.includes("Can't reach database server")
-            ) {
+              err.code === 'P1002' ||
+              err.code === 'P1017' ||
+              err.message?.includes("Can't reach database server") ||
+              err.message?.includes('Server has closed the connection') ||
+              err.message?.includes('Connection closed') ||
+              err.message?.includes('ECONNRESET') ||
+              err.message?.includes('ECONNREFUSED') ||
+              err.message?.includes('Connection refused');
+
+            if (isConnectionError) {
               if (!isFallbackLogged) {
                 console.warn(
-                  `⚠️ [Database Connection Notice]: Hosted PostgreSQL database is not connected at DATABASE_URL.`
+                  `⚠️ [Database Connection Notice]: Hosted PostgreSQL database is not reachable (code: ${err.code || 'NETWORK'}).`
                 );
                 console.warn(
-                  `💡 Automatically operating in hybrid In-Memory database mode. To connect to your Supabase PostgreSQL instance, set a valid DATABASE_URL in backend/.env.`
+                  `💡 Automatically operating in In-Memory database mode. To reconnect, ensure DATABASE_URL in backend/.env is correct and the Supabase instance is running.`
                 );
                 isFallbackLogged = true;
               }
