@@ -57,3 +57,39 @@
 .animate-shimmer {
   animation: shimmer 2s infinite;
 }
+
+/* ─── Form Inputs — high contrast on dark gradient backgrounds ─── */
+.glass-input {
+  background-color: #0d0f12;
+  border: 1px solid #2d3139;
+  color: #f1f5f9 !important;
+  caret-color: #10b981;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.glass-input::placeholder {
+  color: #4b5563;
+}
+
+.glass-input:focus {
+  border-color: #10b981;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.15);
+}
+
+/* Dropdown option text */
+.glass-input option {
+  background-color: #16181c;
+  color: #f1f5f9;
+}
+
+/* Autofill override — prevents browser blue/yellow background injection */
+.glass-input:-webkit-autofill,
+.glass-input:-webkit-autofill:hover,
+.glass-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f1f5f9;
+  -webkit-box-shadow: 0 0 0px 1000px #0d0f12 inset;
+  box-shadow: 0 0 0px 1000px #0d0f12 inset;
+  caret-color: #10b981;
+}
+
